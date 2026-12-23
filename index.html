@@ -2801,6 +2801,7 @@ document.addEventListener("click", (e) => {
     calAt(s, d.dataset.day);
     draw();
     f(`[data-day="${s.sel}"]`);
+    if (s === TAB) calShow();
   } else if (x) {
     if (Date.now() - DELAT < 800) return;
     DELAT = Date.now();
@@ -2884,6 +2885,12 @@ function tabDraw() {
   $("#tabsel").innerHTML = `<b>${longDay(TAB.sel)}</b> · ${whenIs(TAB.sel)}<br>${dayNote(TAB.sel)}${courseDays(d, d).map((x) => esc(x[1] + (x[2] ? ", " + x[2] : "")) + ".<br>").join("")}${myDays(d, d).map((x) => (x.h ? x.h + " " : "") + esc(x.t) + "<br>").join("")}`;
   $("#evday").textContent = longDay(TAB.sel);
   $("#evsay").textContent = "";
+}
+function calShow() {
+  const e = $("#tabsel");
+  if (!e) return;
+  e.style.scrollMarginBottom = "130px";
+  e.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
 function renderCalendar() {
   calAt(TAB, isoOf(nowDay()));
@@ -4246,7 +4253,7 @@ function search2(q, c = {}) {
   const short = toks(q).length < 4 || /\b(error|wrong|why|fix|stuck|help|this|work|working)\b/i.test(q);
   const says = RERR.test(q);
   if (c.error && short && !says) qq += " " + c.error;
-  if (c.code && !says && (short || /\b(code|line|function|output|result|na|nan)\b/i.test(q))) qq += " " + c.code.replace(/[^A-Za-z_.]+/g, " ");
+  if (c.code && !c.error && !says && (short || /\b(code|line|function|output|result|na|nan)\b/i.test(q))) qq += " " + c.code.replace(/[^A-Za-z_.]+/g, " ");
   if (c.task && short) qq += " " + c.task;
   const label = c.task && (c.task.match(/\bR\s?\d+\.\d+\b/) || [])[0];
   if (c.file) qq += " " + c.file.keys;
@@ -4496,7 +4503,10 @@ function calNow(s, CAL2) {
   const say1 = (x) => `${esc(x.t)} is ${x.e ? "from " + longDay(x.d) + " to " + longDay(x.e) : "on " + longDay(x.d)}${x.k === "holiday" ? ", a public holiday: no class" : ""}.`;
   if (!cls && /\b(when|holidays?|date|class|off|day)\b/.test(s)) {
     const x = UNI.days.find((x2) => day(x2.e || x2.d) >= (now ? S.w1 : d0) && x2.k === "holiday" && words2.length && toks(x2.t).some((t) => t.length > 3 && !/^(day|year)$/.test(t) && words2.includes(t)) && (!/new year/i.test(x2.t) || /chinese|lunar|cny/.test(s) === /chinese/i.test(x2.t))) || /\bcny\b/.test(s) && UNI.days.find((x2) => day(x2.d) >= d0 && /chinese new year/i.test(x2.t) && x2.k === "holiday");
-    if (x) return say(say1(x).replace(/ is /, day(x.e || x.d) < d0 ? " was " : " is "));
+    if (x) {
+      const d = day(x.e || x.d), r = UNI.days.find((y) => y !== x && y.k === "holiday" && y.t === `${x.t} (replacement holiday)` && day(y.d) > d && day(y.d) - d < 4), H = semesters().find((y) => day(x.d) >= y.w1 && day(x.d) <= y.end);
+      return say(say1(x).replace(/ is /, d < d0 ? " was " : " is ") + (r ? ` ${longDay(r.d)} is the replacement holiday: no class that day either.` : ""), `From ${esc(UNI.source)}${H && H.name ? `, ${esc(H.name)}${H.indicative ? " (indicative)" : ""}` : ""}${x.n ? ` · ${esc(x.n)}` : ""} · the Calendar tab has every date`);
+    }
   }
   const dm = /\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/.exec(s), md = !dm && /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2})\b/.exec(s);
   if ((dm || md) && /\b(holiday|class|week|off|school)\b/.test(s) && !cls) {
@@ -4757,7 +4767,7 @@ const ASKLEC = /ask your lecturer\.?$/i;
 let KEYW = null;
 function spell(q) {
   q = q.replace(/\bwhats\b/gi, "what's").replace(/\b(wat|wht)(\s+(is|are|does))\b/gi, "what$2").replace(/\bp[\s-]?val\w{0,2}\b/gi, "p-value").replace(/\bh0\b/gi, "H0");
-  if (!KEYW) KEYW = [...new Set(DOCS.filter((d) => /glossary/i.test(d.src)).map((d) => d.sec).concat(OPEN.weeks.flatMap((w) => w.vocab || [])).join(" ").toLowerCase().match(/[a-z]{6,}/g) || [])];
+  if (!KEYW) KEYW = [...new Set(DOCS.filter((d) => /glossary/i.test(d.src)).map((d) => d.sec).concat(DOCS.filter((d) => d.alt !== void 0).map((d) => d.sec + " " + d.alt)).concat(OPEN.weeks.flatMap((w) => w.vocab || [])).join(" ").toLowerCase().match(/[a-z]{6,}/g) || [])];
   const near = (a, b) => {
     if (Math.abs(a.length - b.length) > 1 || a[0] !== b[0]) return false;
     let i = 0, j = 0, n = 0;
@@ -4785,6 +4795,12 @@ function spell(q) {
     if (DF[stem(l)] || SYN[stem(l)]) return w;
     return KEYW.find((k) => near(l, k)) || w;
   });
+}
+function errCard(q, c) {
+  if (!c.error || c.file || RERR.test(q)) return null;
+  if (toks(q).some((w) => !ASKW.test(w) && !VAGUE.test(w) && !/^(mean|message|screen|say|red|line|got|get|why|what|this)$/.test(w))) return null;
+  const e = c.error.replace(/^Error in .*? : ?/i, " ").replace(/'[^']*'|"[^"]*"|[‘“][^’”]*[’”]/g, " "), got = cardFor(e), k0 = " " + plainq(e) + " ";
+  return [...EXACT].filter(([k, d]) => /R help/.test(d.src) && RERR.test(k) && k0.includes(" " + k + " ")).sort((a, b) => b[0].length - a[0].length).map((y) => y[1])[0] || got;
 }
 function reply(q, c = {}, alone = false) {
   EXPL = null;
@@ -4832,7 +4848,7 @@ function reply(q, c = {}, alone = false) {
     CONV.misses = 0;
     return wt;
   }
-  if (!CONV.topic && !u.joined && PRON.test(q) && toks(q).length && toks(q).every((w) => WHICH.test(w) || VAGUE.test(w))) {
+  if (!c.error && !CONV.topic && !u.joined && PRON.test(q) && toks(q).length && toks(q).every((w) => WHICH.test(w) || VAGUE.test(w))) {
     CONV.pending = q.trim();
     return `<div class="say">Which one do you mean: the Mission Set, the Practice Set, the group project or the quiz?</div>` + chips(WHICH_CHIPS);
   }
@@ -4866,7 +4882,7 @@ function reply(q, c = {}, alone = false) {
   };
   const task = (u.inr || !u.joined && INR.test(q)) && (r.find((x) => /^R \d+\.\d+/.test(x.d.sec) && has(x.d, x.d.sec)) || {}).d;
   const again = u.more && r[0] && /^Week \d\d/.test(r[0].d.src) && r[0].s >= 6 && has(r[0].d, r[0].d.text) ? r[0].d : null;
-  const own = byLabel ? byLabel : u.inr ? rCard(u.topic) || task : u.more ? again : cardFor(q, u.joined ? qs : "") || (r[0] && r[0].d.alt !== void 0 && r[0].s >= LINE[0] ? null : task);
+  const own = byLabel ? byLabel : u.inr ? rCard(u.topic) || task : u.more ? again : errCard(q, c) || cardFor(q, u.joined ? qs : "") || (r[0] && r[0].d.alt !== void 0 && r[0].s >= LINE[0] ? null : task);
   if (own) r.unshift({ d: own, s: 99 });
   const best = r[0];
   let body;
@@ -4874,7 +4890,7 @@ function reply(q, c = {}, alone = false) {
   else if (GREET.test(q) && !content(qs).length) {
     CONV.pending = "";
     body = `<div class="say">Hi! I'm well, thanks for asking. What would you like to know about the course or R?</div>` + chips(CHOICES);
-  } else if (!c.error && !c.file && !content(qs).length) {
+  } else if (!own && !c.error && !c.file && !content(qs).length) {
     CONV.pending = qs.trim();
     body = `<div class="say">Tell me a bit more: what were you doing, and what does the screen say? If R shows an error, type its words.</div>` + chips(CHOICES);
   } else if (t && (!best || best.s < 6)) {
