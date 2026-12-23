@@ -1,0 +1,24 @@
+{
+ "name": "Hey Aria \u00b7 AB1202",
+ "short_name": "Hey Aria",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#181C62",
+ "theme_color": "#181C62",
+ "id": "./",
+ "description": "Hey Aria, your course companion: AB1202 Statistics & Analysis's course labs and an R console, with Aria to answer from the course's own pages. Works offline.",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}
