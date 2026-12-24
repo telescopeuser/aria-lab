@@ -1,13 +1,13 @@
 {
- "name": "Hey Aria \u00b7 AB1202",
+ "name": "Hey Aria",
  "short_name": "Hey Aria",
  "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
  "background_color": "#181C62",
- "theme_color": "#181C62",
+ "theme_color": "#6F52C8",
  "id": "./",
- "description": "Hey Aria, your course companion: AB1202 Statistics & Analysis's course labs and an R console, with Aria to answer from the course's own pages. Works offline.",
+ "description": "Hey Aria, your course companion: ask her about your courses, in the courses' own words, and keep every deadline in one calendar. Works offline.",
  "icons": [
   {
    "src": "icons/icon-192.png",

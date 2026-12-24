@@ -1,0 +1,176 @@
+{
+ "@context": [
+  "https://schema.org",
+  "https://www.w3.org/ns/pub-context"
+ ],
+ "conformsTo": "https://www.w3.org/TR/pub-manifest/",
+ "type": "Course",
+ "id": "ab1202",
+ "name": "AB1202 Statistics & Analysis",
+ "inLanguage": "en-GB",
+ "version": "1.2",
+ "readingOrder": [
+  {
+   "type": "LinkedResource",
+   "url": "w01.644797880e.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-ZEeXiA58UIWMRvrcZsTSC3H/QvnF3bT4XITFLlDK29Y=",
+   "name": "Week 01: Describing data and probability basics"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "w02.c2f17e25fd.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-wvF+Jf0CP6XecbY0BJTuBGn4IvFHDCevf6smPl9diAk=",
+   "name": "Week 02: Conditional probability and Bayes' rule"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "w03.03662f3744.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-A2YvN0TUs9gXDDzsrsxJx5ocnQtI4754cwwIpYWLbiw=",
+   "name": "Week 03: Random variables and distributions"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "w04.1239ca2604.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-EjnKJgRSf/55Qy6jo7M3T6/ciQH+JTILBQprpSGP2y0=",
+   "name": "Week 04: Expected values"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "w05.bcef241509.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-vO8kFQmgT9cFVrS8tzd5kbHiPnQbw+sP0gVQB0WSAdw=",
+   "name": "Week 05: Bivariate distributions and correlation"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "w06.39f7743d9b.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-Ofd0PZvQnp/4EJ/tlvOiNLyLGQscCUq/E1HxWN/2KWE=",
+   "name": "Week 06: Sampling and the central limit theorem"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "w07.96160ac020.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-lhYKwCAsvYvGodCyUVYmMbip3lVn8CnTWiEQZH5fwr0=",
+   "name": "Week 07: Confidence intervals and sample size"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "w08.d5c8e178eb.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-1cjheOtihbq+J/f8yqWH2tWDFUWYTVkfUxz/OBA5Jz0=",
+   "name": "Week 08: Hypothesis testing and error probabilities"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "w09.8f9bd7c21f.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-j5vXwh/YG1zVkC6APCT7ZXcjRoF6s3z0Nys9ZxOlIV4=",
+   "name": "Week 09: Testing in practice and practical significance"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "w10.58cb154270.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-WMsVQnBpCVUifv40NMuPgD0RNtnN4mJF+uF4T0A886E=",
+   "name": "Week 10: Regression analysis I"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "w11.65f0225733.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-ZfAiVzPNjA+QQCanw4vMeDP5sogAfxlAfz9f1INz4Uc=",
+   "name": "Week 11: Regression analysis II and causation"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "w12.a36bd4695f.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-o2vUaV/SbclxLx38OItGWyd5faDYZSCtf2LtMeA3qMY=",
+   "name": "Week 12: Simulation analysis"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "w13.815c066431.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-gVwGZDFuWRyCgs4u+stfVAcLWb8V6Fh1eJKM4KLCeuU=",
+   "name": "Week 13: Revision, reflection and consultation"
+  }
+ ],
+ "resources": [
+  {
+   "type": "LinkedResource",
+   "url": "open.json",
+   "encodingFormat": "application/json",
+   "integrity": "sha256-RN5VGMKfuKeZ6xLzYKx3JEFTB+noOqsMwzRk7QeGL9Y="
+  },
+  {
+   "type": "LinkedResource",
+   "url": "guide.json",
+   "encodingFormat": "application/json",
+   "integrity": "sha256-5lQBnx2DO+EituEyAUiFpxwj+A7BBh+3VjHdarjiQkY="
+  },
+  {
+   "type": "LinkedResource",
+   "url": "icon.svg",
+   "encodingFormat": "image/svg+xml",
+   "integrity": "sha256-v22XAVTqI0hCKQmBqifCJ9OSa+ahB+NcAcDpZzNK8hc=",
+   "rel": "icon"
+  }
+ ],
+ "aria": {
+  "code": "AB1202",
+  "title": "Statistics & Analysis",
+  "store": "aria-",
+  "uses": [
+   "r",
+   "labs",
+   "console",
+   "voice",
+   "model",
+   "passkey"
+  ],
+  "sample": false,
+  "last": 13,
+  "exam_weeks": 3,
+  "open_after_exams": 14,
+  "time": "11:59 pm",
+  "deadlines": [
+   {
+    "weeks": [
+     1,
+     4
+    ],
+    "due": 4,
+    "day": "sun",
+    "text": "Mission Sets of Weeks 1 to 4"
+   },
+   {
+    "weeks": [
+     5,
+     12
+    ],
+    "day": "sun",
+    "text": "Week {n} Mission Set"
+   },
+   {
+    "weeks": [
+     13,
+     13
+    ],
+    "day": "sun",
+    "text": "group project"
+   }
+  ],
+  "note": "The quiz's date is announced on NTU-Learn.",
+  "work": [
+   "ab1202-rlab-script",
+   "ab1202-lab:*"
+  ]
+ }
+}

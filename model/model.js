@@ -44,9 +44,11 @@ async function unfit() {
 }
 export async function start(hooks) {
   Object.assign(H, hooks);
+  Object.assign(SAY, H.prompts || {});
+  if (H.terms) TERMS = new RegExp(H.terms, "i");
   C = await (await fetch("model/model.json")).json();
   M.name = C.name;
-  setNever(C.never);
+  setNever(H.never);
   M.want = C.size + Object.values(C.runner.files).reduce((n, f) => n + f.b, 0);
   const why = kept("aria-model-slow") ? SLOW : await unfit();
   if (why) return set("no", why);
@@ -240,7 +242,7 @@ async function say(messages, onText, signal, max = 260, temperature = 0.2) {
 const nums = (s) => (s.replace(/(\d),(?=\d{3}\b)/g, "$1").match(/\d+(\.\d+)?/g) || []).map(Number);
 const WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13 };
 export const NONE = /not[ _]found|can'?t find|cannot find|could ?n[o']t find|(do(es)?|did) ?n[o']t (answer|mention|say|specify|contain|provide)|not (mentioned|covered|provided|specified) in|no information/i;
-let NEVER = [];
+let NEVER = [], TERMS = /(?!)/;
 export const setNever = (a) => {
   NEVER = (a || []).map((x) => new RegExp(x, "i"));
 };
@@ -256,8 +258,10 @@ export function wrong(text, q, ps) {
   if (NEVER.some((x) => x.test(text))) return "a claim the course never makes";
   return "";
 }
-export const SYSTEM = "You are Aria, a friendly statistics and R tutor for first-year students of AB1202 at NTU, Singapore. Answer the question directly in the first sentence, then give one short reason or example. Base it on the numbered passages from the course's pages; where they are thin, use standard textbook statistics and base R only. If the passages disagree with you, the passages are right. Keep R code and formulas exactly as in the passages. Do not make up numbers, course rules, marks or dates. Write plain British English to the student as 'you', in at most 80 words, with no heading, no list and no passage numbers.";
-export const RULES = "You are Aria, the study guide of AB1202 at NTU, Singapore. Answer the student's question about the course using ONLY the numbered passages from the course's own pages. Give the direct answer first, with the exact words, numbers and days of the passages. If the passages do not clearly answer it, reply only: NOT FOUND. Never guess, never soften a rule, never add a name, an e-mail address, a number, a date or anything about the quiz that is not in the passages. Write plain British English to the student as 'you', in at most 60 words, with no heading, no list and no passage numbers.";
+export const SAY = {
+  idea: "You are Aria, a friendly tutor for university students. Answer the question directly in the first sentence, then give one short reason or example. Base it on the numbered passages from the course's pages. If the passages disagree with you, the passages are right. Do not make up numbers, course rules, marks or dates. Write plain British English to the student as 'you', in at most 80 words, with no heading, no list and no passage numbers.",
+  rule: "You are Aria, a course's study guide. Answer the student's question about the course using ONLY the numbered passages from the course's own pages. Give the direct answer first, with the exact words, numbers and days of the passages. If the passages do not clearly answer it, reply only: NOT FOUND. Never guess, never soften a rule, never add a name, an e-mail address, a number or a date that is not in the passages. Write plain British English to the student as 'you', in at most 60 words, with no heading, no list and no passage numbers."
+};
 export function passages(r, q, n = 0, len = 1e3, plain = false) {
   const k = plain ? "" : kind(q, r);
   if (k === "idea") r = r.filter((x) => /^Week \d\d\b/.test(x.d.src) || /Glossary/i.test(x.d.sec));
@@ -297,7 +301,7 @@ export async function answer(q, r, opt = {}) {
   const a = BUSY = new AbortController(), ps = passages(r, q, opt.n, opt.len, opt.plain), late = setTimeout(() => a.abort(), opt.wait || 2e4);
   quiet();
   try {
-    const t0 = performance.now(), text = await say([{ role: "system", content: opt.system || (kind(q, r) === "rule" ? RULES : SYSTEM) }, { role: "user", content: "Passages:\n\n" + ps.map((p, i) => `[${i + 1}] ${p.src} · ${p.sec}
+    const t0 = performance.now(), text = await say([{ role: "system", content: opt.system || (kind(q, r) === "rule" ? SAY.rule : SAY.idea) }, { role: "user", content: "Passages:\n\n" + ps.map((p, i) => `[${i + 1}] ${p.src} · ${p.sec}
 ${p.text}`).join("\n\n") + (opt.here ? `
 
 (The student is ${opt.here}.)` : "") + `
@@ -319,12 +323,12 @@ Question: ${q}` }], () => {
     if (BUSY === a) BUSY = null;
   }
 }
-export const RULE = /\b(marks?|marked|marking|grad(e|es|ed|ing)|gpa|worth|weight(age|ing)|deadlines?|due|late(r|ness)?|extensions?|submi(t|ts|tted|ssion|ssions)|quiz(zes)?|exams?|finals?|midterms?|make-?up|rehearsal|examena|wiseflow|projects?|teams?|teammates?|group ?mates?|peer|participation|attend(ance)?|absen(t|ce|ces)|missed|sick|mcs?|missions?|practice sets?|tests? (count|marks?)|calculators?|cheat(ing)?|a4|allowed|permitted|chatgpt|(gen-?)?ai|consultation|coordinators?|lecturers?|professors?|profs?|tutors?|syllabus|worked answers?|ntu-?learn|waivers?|appeals?|recorded|recordings?|who (is|do|should)|e-?mail|textbooks?|slides?|week packs?|labels?|sheet|courses?|class(es)?|semester)\b/i;
+export const RULE = /\b(marks?|marked|marking|grad(e|es|ed|ing)|gpa|worth|weight(age|ing)|deadlines?|due|late(r|ness)?|extensions?|submi(t|ts|tted|ssion|ssions)|quiz(zes)?|exams?|finals?|midterms?|make-?up|projects?|teams?|teammates?|group ?mates?|peer|participation|attend(ance)?|absen(t|ce|ces)|missed|sick|mcs?|tests? (count|marks?)|calculators?|cheat(ing)?|a4|allowed|permitted|chatgpt|(gen-?)?ai|consultation|coordinators?|lecturers?|professors?|profs?|tutors?|syllabus|worked answers?|waivers?|appeals?|recorded|recordings?|who (is|do|should)|e-?mail|textbooks?|slides?|labels?|sheet|courses?|class(es)?|semester)\b/i;
 const CARE = /\b(kill|suicid\w*|self[- ]?harm|hurt myself|end (it|my life)|die|dying|don'?t want to (be here|live|go on)|dont want to (be here|live|go on)|hopeless|depress\w*|panic|can'?t cope|cannot cope|breakdown)\b/i;
 const CLOSED = /\b(games?|decisions?|bridge question|board meeting|booking limit|answer key|option [a-f]|which (one|option|model) wins|what'?s the answer|just tell me|solve|M ?\d+\.\d+|P ?\d+\.\d+)\b/i;
 export function kind(q, r) {
   if (!r.length || q.split(/\s+/).length > 60 || CARE.test(q) || CLOSED.test(q) || /^(Aria's R help|Common questions|Student Handbook glossary)$/.test(r[0].d.src)) return "";
-  return RULE.test(q) || !/^Week \d\d\b/.test(r[0].d.src) ? "rule" : "idea";
+  return RULE.test(q) || TERMS.test(q) || !/^Week \d\d\b/.test(r[0].d.src) ? "rule" : "idea";
 }
 export const leads = (q, r) => kind(q, r) === "idea";
 export const wake = () => {

@@ -1,0 +1,12 @@
+{
+ "id": "python",
+ "name": "Python",
+ "page": "index.html",
+ "licence": "JupyterLite (BSD-3) and Pyodide (MPL-2.0), with NumPy, pandas and Matplotlib: LICENCES.txt",
+ "site": "site",
+ "what": "notebooks, only if you ask for it",
+ "databases": [
+  "Hey Aria Python {course}",
+  "Hey Aria Python {course} files"
+ ]
+}
