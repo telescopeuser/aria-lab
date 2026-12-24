@@ -260,6 +260,41 @@ a.sr:focus {
   width: 100%;
   height: 100%;
 }
+body.uat .top {
+  border-top: 4px solid var(--gold);
+}
+.uatt {
+  position: absolute;
+  left: 50%;
+  bottom: -3px;
+  transform: translateX(-50%);
+  background: var(--gold);
+  color: var(--navy);
+  font: 700 11px/1.35 var(--sans);
+  letter-spacing: .06em;
+  padding: 0 5px;
+  border-radius: 5px;
+}
+.uatb {
+  border-left: 5px solid var(--gold);
+  background: var(--card);
+  padding: 10px 16px;
+  margin: 14px 0;
+}
+.uatb p {
+  margin: 4px 0;
+}
+#uatout {
+  position: relative;
+  z-index: 4;
+  background: var(--gold);
+  color: var(--navy);
+  padding: 8px 16px;
+  font-weight: 600;
+}
+#uatout a {
+  color: var(--navy);
+}
 .foldb {
   width: 38px;
   height: 38px;
@@ -392,10 +427,36 @@ body {
     display: block;
     width: auto;
   }
-  table.vers tr:first-child {
+  table.vers thead {
     display: none;
   }
-  table.vers tr + tr {
+  table.vers th {
+    display: block;
+    padding: 1px 0;
+  }
+  table.vers td:empty {
+    display: none;
+  }
+  table.vers td + td,
+  table.vers th + td {
+    display: inline-block;
+    margin-right: 16px;
+  }
+  table.vers .grp th {
+    padding: 6px 10px 0;
+  }
+  table.vers .grp td {
+    padding: 0 0 6px 10px;
+    margin-right: 6px;
+  }
+  table.vers .grp {
+    padding: 0;
+    background: var(--mainb);
+  }
+  table.vers .grp th[colspan] {
+    padding: 6px 10px;
+  }
+  table.vers tr {
     padding: 6px 0;
     border-bottom: 1px solid var(--line);
   }
@@ -748,6 +809,9 @@ main.wide {
   max-width: none;
   padding: 0;
 }
+html:has(body:not(.framed) main.wide) {
+  overscroll-behavior-y: contain;
+}
 .view {
   display: none;
 }
@@ -1063,8 +1127,94 @@ h2 {
 .store .sum td {
   border-bottom: 0;
 }
+tbody.cp {
+  --main:var(--course);
+  --mainb:var(--courseb);
+}
+.grp th,
+.grp td {
+  background: var(--mainb);
+}
+table.store .grp th,
+table.vers .grp th,
+table.store .sub th,
+table.vers .sub th {
+  color: var(--main);
+  font-size: inherit;
+  font-weight: 700;
+  text-align: left;
+}
+table.vers .grp th,
+table.vers .grp td {
+  padding: 8px 10px;
+}
 .store .nw {
   white-space: nowrap;
+}
+.cpb {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--main);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.cpb::before {
+  content: "";
+  flex: none;
+  width: 0;
+  height: 0;
+  margin: 7px 2px 0 3px;
+  border: 6px solid transparent;
+  border-left: 8px solid var(--main);
+  border-right: 0;
+  transition: transform .15s;
+}
+.cpb[aria-expanded=true]::before {
+  transform: rotate(90deg);
+}
+@media (pointer:coarse) {
+  .cpb {
+    min-height: 42px;
+    align-items: center;
+  }
+  .cpb::before {
+    margin-top: 0;
+  }
+}
+.cpb:hover span {
+  text-decoration: underline;
+}
+table.store .cpb span,
+table.vers .cpb span {
+  display: inline;
+  color: inherit;
+  font-size: inherit;
+}
+table.store tr.in td:first-child,
+table.vers tr.in td {
+  padding-left: 32px;
+}
+@media (min-width:621px) {
+  table.vers tr.in td:not(:first-child) {
+    padding-left: 10px;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .cpb::before {
+    transition: none;
+  }
+}
+main :is(a, button, input, select, textarea, summary, [tabindex]) {
+  scroll-margin-top: calc(var(--toph,61px) + 6px);
 }
 #ondevice,
 #sound,
@@ -2718,12 +2868,165 @@ pre.fprev {
   }
 }
 @media (max-height:480px) {
-  .top,
-  .rail {
-    position: static;
+  #inst {
+    align-items: start;
+    overflow: auto;
+  }
+}
+@media (max-height:480px) and (min-width:481px) {
+  body:not(.framed) .top {
+    flex-wrap: nowrap;
+    min-height: 44px;
+    padding: 1px 10px;
+    gap: 8px;
+  }
+  body:not(.framed) .top .fig {
+    width: 36px;
+    height: 36px;
+  }
+  body:not(.framed) .top .abt {
+    padding: 0 4px 0 0;
+    gap: 6px;
+    min-width: 0;
+    flex: none;
+  }
+  body:not(.framed) .top .brand small {
+    display: none;
+  }
+  body:not(.framed) .top :is(.foldb, .tb, .save, .pnav select, .pnav .ar, .cpick select) {
+    min-height: 36px;
+    height: 36px;
+  }
+  body:not(.framed) .top .foldb {
+    width: 36px;
+  }
+  body:not(.framed) .top .qbar {
+    min-width: 0;
+    height: 42px;
+    min-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  body:not(.framed) .top > * {
+    order: 0;
+  }
+  body:not(.framed) .top .save {
+    margin-left: auto;
+  }
+  body:not(.framed) .top .hide-xs {
+    display: none;
+  }
+  body:not(.framed) .top .qbar :is(.qi, .send) {
+    width: 36px;
+    height: 36px;
+  }
+  body:not(.framed) .top .pnav select {
+    max-width: 24vw;
+  }
+  body.inlab:not(.framed) .top .brand {
+    display: none;
+  }
+  body:not(.framed) .cpick:not([hidden]) {
+    display: none;
+  }
+  body:not(.framed) .tabs {
+    display: none;
+  }
+  body:not(.framed) #fold {
+    display: grid;
+  }
+  body:not(.framed):not(.fold) .shell {
+    grid-template-columns: 82px minmax(0, 1fr);
+  }
+  body:not(.framed):not(.fold) .rail {
+    display: flex;
   }
   .rail {
-    height: auto;
+    padding: 4px 5px;
+    gap: 1px;
+  }
+  .rail > div {
+    gap: 1px;
+  }
+  .rail .ic {
+    width: 25px;
+    height: 25px;
+  }
+  .rail .nav,
+  .rail .crs {
+    padding: 3px 2px 1px;
+    gap: 0;
+    font-size: 12px;
+    border-radius: 9px;
+  }
+  .rdiv {
+    margin: 0 auto;
+  }
+  body:not(.framed),
+  body.inlab:not(.framed) {
+    padding-bottom: 0;
+  }
+  body:not(.framed) .top .qbar .grow {
+    max-height: 36px;
+  }
+  body:not(.framed) .top .qbar.tall {
+    align-items: center;
+    border-radius: 999px;
+  }
+  body:not(.framed) .top .qbar:has(.qfile) {
+    flex-wrap: nowrap;
+  }
+  body:not(.framed) .top .qbar #qfilechip:not(:empty) {
+    order: 0;
+    flex: 0 1 120px;
+    min-width: 44px;
+    overflow: hidden;
+  }
+  body:not(.framed) .top .qbar .qfile {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  body:not(.framed) .qpanel {
+    max-height: calc(100dvh - var(--toph,45px) - 12px) !important;
+  }
+  body.jump:not(.framed) .top .abt .brand {
+    display: block;
+  }
+  body.jump:not(.framed) #brandname {
+    display: none;
+  }
+  body.jump:not(.framed) .top .brand small {
+    display: block;
+    max-width: 104px;
+    max-height: 39px;
+    overflow: hidden;
+    font-size: 11px;
+    line-height: 13px;
+    letter-spacing: 0;
+    white-space: normal;
+  }
+}
+@media (max-height:480px) and (min-width:481px) and (max-width:900px) {
+  body.inlab:not(.framed) .top :is(#install, #newtab, #qvoice) {
+    display: none !important;
+  }
+  body.inlab:not(.framed) .top .qbar {
+    flex: 1 1 214px;
+    min-width: 214px;
+  }
+  body.inlab:not(.framed) .top .qbar #qq {
+    min-width: 50px;
+  }
+  body.inlab:not(.framed) .top .pnav select {
+    max-width: 19vw;
+  }
+  body.inlab.jump:not(.framed) .top .save {
+    display: none;
+  }
+}
+@media (max-height:480px) and (max-width:480px) {
+  .top {
+    position: static;
   }
   body:not(.framed) .tabs {
     position: static;
@@ -2734,18 +3037,25 @@ pre.fprev {
   body.inlab:not(.framed) {
     padding-bottom: 0;
   }
-  .frame,
-  body.framed .frame {
+  .frame {
     height: 100dvh;
-    min-height: 0;
   }
   .qpanel {
     top: 4px !important;
     max-height: calc(100dvh - 12px) !important;
   }
-  #inst {
-    align-items: start;
-    overflow: auto;
+}
+@media (max-height:480px) {
+  body.framed .top {
+    position: static;
+  }
+  body.framed .frame {
+    height: 100dvh;
+    min-height: 0;
+  }
+  body.framed .qpanel {
+    top: 4px !important;
+    max-height: calc(100dvh - 12px) !important;
   }
 }
 </style></head>
@@ -2840,7 +3150,7 @@ const store = {
     }
   }
 };
-const UA = navigator.userAgent, IOS = /iPhone|iPad|iPod/.test(UA) || /Macintosh/.test(UA) && navigator.maxTouchPoints > 1, PHONE = IOS || /Android/.test(UA);
+const UA = navigator.userAgent, IOS = /iPhone|iPad|iPod/.test(UA) || /Macintosh/.test(UA) && navigator.maxTouchPoints > 1, PHONE = IOS || /Android/.test(UA), TABLET = PHONE && (/iPad|Macintosh/.test(UA) || /Android/.test(UA) && !/Mobile/.test(UA));
 const INSTALLED = () => matchMedia("(display-mode: standalone)").matches || !!navigator.standalone;
 const OWNSTORE = IOS || /Safari/.test(UA) && !/Chrome|Chromium|Edg|OPR|Android/.test(UA);
 const P = new URLSearchParams(location.hash.slice(1));
@@ -2858,6 +3168,7 @@ const realDate = (x) => {
   }
 }
 const PK = window.ARIA_PACKS || { name: "Hey Aria", default: "-", courses: [{ id: "-", at: "kb/", code: "", title: "", store: "aria-", uses: ["r", "labs", "console", "voice", "model", "passkey"], last: 13, deadlines: [], work: [] }] };
+const UAT = PK.uat ? { ...PK.uat, ...window.ARIA_UAT } : null;
 const NAME = PK.name;
 const packOf = (id) => PK.courses.find((c) => c.id === id);
 if (!window.ARIA_PACKS && P.get("c")) {
@@ -3335,9 +3646,9 @@ function calShow() {
 }
 function renderCalendar() {
   calAt(TAB, isoOf(nowDay()));
-  const cs = COS(), runs2 = (c) => c === ME ? !!LIVECAL() : modsOf(c).some((m) => TODAY < endDay(m.cal, c.last)), live = cs.filter(runs2).map((c) => esc(c.code || "course"));
+  const cs = COS(), runs2 = (c) => c === ME ? !!LIVECAL() : modsOf(c).some((m) => TODAY < endDay(m.cal, c.last));
   const notes = cs.filter((c) => c.note && (runs2(c) || c === ME && !CAL)).map((c) => " " + esc((cs.length > 1 ? c.code + ": " : "") + c.note)).join("");
-  $("#v-calendar").innerHTML = head("Calendar", "Your semester at a glance", "", "h-calendar") + hello(`NTU's academic calendar${live.length ? `, with your course deadlines` : ""}. Add your own events too.${CAL ? "" : ` Your ${cs.length > 1 && ME.code ? esc(ME.code) : "course"} deadlines show here too once I'm installed from the Start Here page on ${esc(LMS)}.`}`) + `<p id="tabnow"></p><div class="staff adm" data-calbox="tab"><div id="tabcal" class="calbox"></div><div class="admside"><p id="tabsel" role="status"></p><form id="evform"><label for="evt"><b>Add an event on <span id="evday"></span></b></label><input id="evt" maxlength="80" autocomplete="off" placeholder="e.g. Team meeting"><div class="evrow"><label for="evh">Time (optional)</label><input id="evh" type="time"><button class="tb fill">Add</button></div><p class="muted" id="evsay" role="status"></p></form><p class="muted">Your events stay on this device only.${notes}</p></div><div id="tablist" class="callist"></div></div>` + modList();
+  $("#v-calendar").innerHTML = head("Calendar", "Your semester at a glance", "", "h-calendar") + `<p id="tabnow"></p><div class="staff adm" data-calbox="tab"><div id="tabcal" class="calbox"></div><div class="admside"><p id="tabsel" role="status"></p><form id="evform"><label for="evt"><b>Add an event on <span id="evday"></span></b></label><input id="evt" maxlength="80" autocomplete="off" placeholder="e.g. Team meeting"><div class="evrow"><label for="evh">Time (optional)</label><input id="evh" type="time"><button class="tb fill">Add</button></div><p class="muted" id="evsay" role="status"></p></form><p class="muted">Your events stay on this device only.${CAL ? "" : ` Your ${cs.length > 1 && ME.code ? esc(ME.code) : "course"} deadlines show here too once I'm installed from the Start Here page on ${esc(LMS)}.`}${notes}</p></div><div id="tablist" class="callist"></div></div>` + modList();
   tabDraw();
   try {
     const k = JSON.parse(sessionStorage.getItem("aria-evt") || "null");
@@ -3899,7 +4210,7 @@ function startHash() {
 function startApp() {
   const l = document.querySelector('link[rel="manifest"]');
   if (!l || FRAMED || INSTALLED()) return;
-  if (!Object.keys(KEYS).length) {
+  if (!Object.keys(KEYS).length && (!UAT || OWNSTORE)) {
     l.removeAttribute("href");
     return;
   }
@@ -3921,6 +4232,7 @@ function startApp() {
   })));
 }
 function wayIn() {
+  if (UAT) return `${Object.keys(KEYS).length ? "The key in this UAT copy no longer counts." : "This UAT copy has no key yet."} Type the <b>Lucky key</b> at the end of <button class="mini" data-go="about">About</button>: it opens every week, and lets you set a test date.`;
   if (STALE && KEYNEW) return `The <b>Start Here</b> page you came from has another semester's key. Tell your lecturer: this page's Aria button is out of date.`;
   const sh = `the <b>Start Here</b> page on ${esc(LMS)}`;
   return !INSTALLED() ? `To open ${W.inside}, install me from ${sh}, not from here: press the gold button there on your laptop, or scan the code there with your phone. Once is enough for the whole semester.` : OWNSTORE ? `This copy can't open ${W.inside}. Delete it, then install me again from ${sh}. Once is enough for the whole semester.` : `To open ${W.inside}, open ${sh} in the browser you installed me with, and press the gold button. Once is enough for the whole semester.`;
@@ -3944,8 +4256,8 @@ function openTab(url) {
 function head(t1, sub, c, id = "h-ask") {
   return `<div class="head"${c ? ` style="--mc:${c}"` : ""}><h1 id="${id}">${esc(t1)}</h1>${sub ? `<p>${esc(sub)}</p>` : ""}</div>`;
 }
-function hello(text, more, noface) {
-  return `<div class="hello">${noface ? "" : face()}<div class="say">${esc(text)}${more ? tip(more) : ""}</div></div>`;
+function hello(text, more) {
+  return `<div class="hello">${face()}<div class="say">${esc(text)}${more ? tip(more) : ""}</div></div>`;
 }
 function tip(html, label = "i", aria = "More about this") {
   html = html.replace(/<p>/g, '<span class="tp">').replace(/<\/p>/g, "</span>");
@@ -5127,7 +5439,7 @@ function calNow(s, CAL2) {
     }
   }
   const many = COS().length > 1;
-  if ((CAL2 || many) && !quiz && !wm && !/\bwhen (is|are|was|will) (it|they|this|that)\b/.test(s) && (/\b(next|upcoming|coming|soon|any|all|what|when|which)\b.*\b(deadlines?|due)\b/.test(s) || /\b(due|deadlines?)\b.*\b(this|next) week\b|^\W*(my )?deadlines?\W*$/.test(s)) && !isWkly && !toks(s).some((t) => !/^(when|deadline|due|date|next|upcoming|coming|come|up|soon|week|all|anything|thing|something|is|do|have|list|course|now|today|work|assignment|homework|submission|task|again|still|other)$/.test(t))) {
+  if ((CAL2 || many) && !quiz && !wm && !/\bwhen (is|are|was|will) (it|they|this|that)\b/.test(s) && (/\b(next|upcoming|coming|soon|any|all|what|when|which)\b.*\b(deadlines?|due)\b/.test(s) || /\b(due|deadlines?)\b.*\b(this|next) week\b|^\W*(my )?deadlines?\W*$/.test(s)) && !isWkly && !toks(s).some((t) => !/^(when|deadline|due|date|next|first|upcoming|coming|come|up|soon|week|all|anything|thing|something|is|do|have|list|course|now|today|work|assignment|homework|submission|task|again|still|other)$/.test(t))) {
     const wk = /\bnext week\b/.test(s) ? 7 : 0, mon = d0 - (new Date(d0 * 864e5).getUTCDay() + 6) % 7 + wk, L = /\b(this|next) week\b/.test(s) ? courseDays(mon, mon + 6) : [], nx = courseDays(d0, d0 + 400).slice(0, 2), one = (x) => `${esc(x[1].replace(" due, ", ", "))}, ${dstr(x[0])}${x[2] ? ` (${esc(x[2])})` : ""}`;
     const src = many ? "Worked out from your courses' rules and calendars" : own, note = CAL2 && CA.note ? " " + esc((many ? ME.code + ": " : "") + CA.note) : "";
     if (!L.length && !nx.length) return say("Nothing more is due." + note, src);
@@ -6350,7 +6662,7 @@ function renderLabs(o = {}) {
     return;
   }
   const now = CAL ? weekAt(TODAY) : null;
-  let h = head("Course labs", ME.code ? ME.code + (ME.title ? " " + ME.title : "") : "", "", "h-labs") + hello((STALE && !UNLOCKED.size ? "This copy has another semester's key, so the labs stay closed. " : "") + `Each week's lab, with R built in.`, `<p>A week's lab opens one week ahead, with its page on ${esc(LMS)}.</p><p>The same R tasks and results as in RStudio: use either.</p>`, true) + (!ENDED && (!CAL || !Object.keys(KEYS).length || STALE && !UNLOCKED.size) ? `<p class="asklec">${wayIn()}</p>` : "") + (NEXTONE() && `<div class="asklec">${NEXTONE()}</div>`) + (CAL && !TODAY && !ENDED ? `<p class="asklec">I need the internet once, to know today's date. Connect, then <button class="mini" data-reload>Try again</button></p>` : "") + (AS && !JUMP ? `<p class="asklec"><b>Preview date: ${dayWeek(AS)}.</b> Students see the real date.</p>` : "") + (JUMP ? `<p class="asklec"><b>Test date: ${dayWeek(JUMP)}.</b> It moves on one day at each midnight. Students see the real date.</p>` : "") + modPick() + `<div class="labs">`;
+  let h = head("Course labs", ME.code ? ME.code + (ME.title ? " " + ME.title : "") : "", "", "h-labs") + (!ENDED && (!CAL || !Object.keys(KEYS).length || !UNLOCKED.size && (STALE || UAT && !JUMP && !store.get(KN("staff"), null))) ? `<p class="asklec">${STALE && !UNLOCKED.size && !KEYNEW && !UAT ? "This copy has another semester's key, so the labs stay closed. " : ""}${wayIn()}</p>` : "") + (NEXTONE() && `<div class="asklec">${NEXTONE()}</div>`) + (CAL && !TODAY && !ENDED ? `<p class="asklec">I need the internet once, to know today's date. Connect, then <button class="mini" data-reload>Try again</button></p>` : "") + (AS && !JUMP ? `<p class="asklec"><b>Preview date: ${dayWeek(AS)}.</b> Students see the real date.</p>` : "") + (JUMP ? `<p class="asklec"><b>Test date: ${dayWeek(JUMP)}.</b> It moves on one day at each midnight. Students see the real date.</p>` : "") + modPick() + `<div class="labs">`;
   for (const x of OPEN.weeks) {
     if (!labUrl(x.week)) continue;
     const open = isOpen(x.week), at = mondayOf(x.opens), now1 = now && now.kind === "week" && now.n === x.week, bad = FAILED.has(x.week);
@@ -6391,9 +6703,16 @@ async function bigList(t) {
   if (j.v !== t.v) throw "new";
   return j.files;
 }
-async function bigLook(t) {
-  const b = BIG[t.id] = BIG[t.id] || { state: "none", have: 0, want: t.bytes };
-  if (b.state === "fetching" || b.state === "saved") return b;
+const LOOK = {};
+function bigLook(t) {
+  const b = BIG[t.id];
+  if (b && (b.state === "fetching" || b.state === "saved")) return Promise.resolve(b);
+  return LOOK[t.id] = LOOK[t.id] || bigSeek(t, b || { state: "none", have: 0, want: t.bytes }).catch(() => ({ state: "open", have: 0, want: t.bytes })).then((x) => {
+    delete LOOK[t.id];
+    return BIG[t.id] = x;
+  });
+}
+async function bigSeek(t, b) {
   if (!("caches" in window)) {
     b.state = "open";
     return b;
@@ -6402,16 +6721,16 @@ async function bigLook(t) {
   if (await c.match(bigMark(t))) {
     b.state = "saved";
     b.have = b.want;
-    await bigDrop(t);
+    bigDrop(t).catch(() => {
+    });
     return b;
   }
   const o = await bigOld(t);
   b.old = !!(o && o.ok);
-  if (b.old) try {
-    b.need = (await bigList(t)).reduce((n2, x) => n2 + (o.has.get(x[0]) === x[2] ? 0 : x[1]), 0);
-  } catch (e) {
-    b.need = 0;
-  }
+  if (b.old) bigList(t).then((L) => L.reduce((n2, x) => n2 + (o.has.get(x[0]) === x[2] ? 0 : x[1]), 0), () => 0).then((n2) => {
+    b.need = n2;
+    bigTell(t);
+  });
   const n = (await c.keys()).length;
   if (n && b.state === "none") {
     b.state = bigAsked(t) ? "lost" : "stopped";
@@ -6419,10 +6738,28 @@ async function bigLook(t) {
   }
   return b;
 }
+async function bigAgain(t) {
+  const b = BIG[t.id], wait = () => b && !["fetching", "saved", "open"].includes(b.state);
+  if (!wait()) return;
+  const c = await caches.open(bigStore(t));
+  if (await c.match(bigMark(t)) && wait()) {
+    b.state = "saved";
+    b.have = b.want;
+    b.why = "";
+    bigShow(t);
+  }
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    for (const t of TOOLS) if (t.bytes) bigAgain(t).catch(() => {
+    });
+  }
+});
 const bigSum = async (y) => window.crypto && crypto.subtle ? [...new Uint8Array(await crypto.subtle.digest("SHA-256", y))].slice(0, 8).map((x) => x.toString(16).padStart(2, "0")).join("") : "";
 async function bigGet(t) {
   const b = await bigLook(t);
-  if (b.state === "fetching" || b.state === "saved" || b.state === "open") return;
+  if (b.state === "saved" || b.state === "open") return bigShow(t);
+  if (b.state === "fetching") return;
   b.state = "fetching";
   b.stop = false;
   b.why = "";
@@ -6491,7 +6828,7 @@ async function bigGet(t) {
 }
 function bigTell(t) {
   const b = BIG[t.id], f = $(`#v-${t.id} iframe`);
-  if (!b || !b.old || !f || !f.dataset.ready) return;
+  if (!b || !b.old || b.need === void 0 || !f || !f.dataset.ready) return;
   const mb = Math.max(1, Math.round((b.need || 0) / 1e6));
   if (b.state === "none" && b.need < 2e6) {
     if (b.need || navigator.onLine) bigGet(t);
@@ -6544,12 +6881,22 @@ function renderTool() {
   if (t.bytes) {
     const b = BIG[t.id];
     if (!b) {
-      bigLook(t).then(() => VIEW === t.id && renderTool());
+      sec.dataset.url = "";
+      sec.innerHTML = `<div class="gone"><h1 tabindex="-1">${esc(t.name)}</h1><p role="status">Opening…</p></div>`;
+      bigLook(t).then(() => {
+        if (VIEW === t.id) {
+          const at = sec.contains(document.activeElement);
+          renderTool();
+          if (at) focusPage();
+        }
+      });
       return;
     }
     if (FRAMED || !b.old && !["saved", "open"].includes(b.state)) {
       $("#main").classList.remove("wide");
       bigCard(t, sec);
+      bigAgain(t).catch(() => {
+      });
       return;
     }
   }
@@ -6650,15 +6997,35 @@ function renderConsole() {
   v.innerHTML = `<h1 id="h-console">R console</h1>` + hello(`The R console isn't set up for this course yet.`);
 }
 const RL = { state: "unknown", done: 0, total: 0, version: "", rv: "", pk: 0 };
+const labsOf = (c) => c === ME ? ((G || {}).links || {}).offline : c.labs;
+const labsAll = (O) => (O.parts || []).every((p) => (p.have || 0) >= (p.files || 1));
 async function rlabCount() {
-  const O = (G.links || {}).offline;
-  if (!O || !("caches" in window)) return;
+  if (!("caches" in window)) return;
   try {
-    let best = null;
-    for (const k of await caches.keys()) if (k.startsWith(O.cache_prefix)) {
-      const n = await (await caches.open(k)).keys();
-      if (!best || n.length > best.length) best = n;
+    const K = await caches.keys(), look = async (O2) => {
+      let best2 = null;
+      for (const k of K) if (k.startsWith(O2.cache_prefix)) {
+        const n = await (await caches.open(k)).keys();
+        if (!best2 || n.length > best2.length) best2 = n;
+      }
+      if (best2) {
+        for (const p of O2.parts || []) p.have = 0;
+        for (const r of best2) {
+          const u = new URL(r.url).pathname, p = !u.endsWith("/") && (O2.parts || []).find((p2) => new RegExp(p2.match).test(u));
+          if (p) p.have++;
+        }
+      }
+      return best2;
+    };
+    const O = labsOf(ME), seen = new Set(O ? [O.cache_prefix] : []);
+    for (const c of COS()) {
+      const o = c !== ME && c.labs;
+      if (o && !seen.has(o.cache_prefix)) {
+        seen.add(o.cache_prefix);
+        await look(o);
+      }
     }
+    const best = O && await look(O);
     if (!best) return;
     RL.pk = 0;
     RL.done = Math.max(RL.done, best.length - 1);
@@ -6673,12 +7040,6 @@ async function rlabCount() {
       }
     }
     RL.pkgs.sort();
-    for (const p of O.parts || []) p.have = 0;
-    for (const r of best) {
-      const u = new URL(r.url).pathname;
-      const p = !u.endsWith("/") && (O.parts || []).find((p2) => new RegExp(p2.match).test(u));
-      if (p) p.have++;
-    }
   } catch (e) {
   }
 }
@@ -6707,11 +7068,31 @@ function sureBox() {
   return `<h2 id="sure">How sure am I?</h2><p>I would rather say "I'm not sure" than guess. For each question I look for the passage in the course's pages that fits your words best, and give it a <b>match score</b>. Rare words count more than common ones. The score has no top; most lie between 4 and 15. It says how well the <b>words</b> match, not the chance that I'm right.</p><div class="surew"><table class="sure"><tr><th>What I find</th><th>What I do</th>${T ? "<th>In our test</th>" : ""}</tr><tr><td>The course team has written an answer to your question</td><td>I give you that answer.</td>${col(0)}</tr><tr><td>A score of 13 or more, clearly ahead of the next document</td><td>I answer.${USES.model ? " On a statistics idea, if the language model then finds no answer in those pages, I say I'm not sure." : ""}</td>${col(1)}</tr><tr><td>Anything less</td><td>I say I'm not sure, and show the closest passage as context only. An e-mail to your lecturer, or a prompt for another AI tool, is ready for you.</td>${col(2)}</tr></table></div>` + (T ? `<p class="muted">${esc(T.note)}</p>` : "") + `<ul><li><b>I'm good at</b> ${W.good_at}.</li><li><b>I can't</b> see your marks, open a week early, or know what isn't in the course's pages.</li><li><b>Course rules${USES.r ? " and R help" : ""}</b> always come in the course's exact words.${USES.model ? ` The language model only explains ${W.ideas}. I check its numbers and names against the course's pages, but it can still be wrong.` : ""}</li><li><b>Before you rely on an answer,</b> read the course's own words under it. For anything that affects your marks, ask your lecturer.</li></ul>`;
 }
 function versions() {
-  const O = (G.links || {}).offline || {}, base = O.base_packages || [];
-  const state = FRAMED ? `runs online inside ${esc(LMS)}` : RL.state === "saved" ? "✓ saved: works with no internet" : RL.state === "saving" ? `saving for offline use: ${RL.done} of ${RL.total || "…"} files` : "online only (not saved on this device yet)";
-  const all = base.length + 1 + (RL.pkgs || []).length;
-  return `<h2>Versions</h2><table class="vers"><tr><th>Part</th><th>Version${tip("<p>The number, e.g. 1.0, is the course pack. The app and the labs show the same one when they are in step.</p><p>A letter after it, e.g. 1.0.B, counts the app's own updates since that pack.</p>")}</th><th>On this device</th></tr><tr><td><b>${esc(NAME)}</b>: Ask Aria, the menu and this page</td><td>${vcell(AVER)}</td><td>${FRAMED ? `online, inside ${esc(LMS)}` : matchMedia("(display-mode: standalone)").matches ? "installed" : "open in a browser tab"}</td></tr>` + (!USES.labs ? "</table>" : `<tr><td><b>Course labs and R console</b>: one lab page a week, and R</td><td>${vcell(RL.version)}</td><td>${state}</td></tr>
-    <tr><td><b>R inside this app</b> (webR: R that runs in your browser)${tip(`<p>This R is part of the app: the course labs and the R console use it: R is built into this app. It is separate from R and RStudio installed on your computer, if you have them: the two never share files, packages or work.</p><p>The course needs only base R; this R and RStudio on your laptop give the same results.</p>`)}</td><td>${RL.rv ? "R " + esc(RL.rv) : "…"}</td><td>${state}</td></tr></table>`) + (RL.pkgs && RL.pkgs.length || base.length ? `<details class="pk"><summary>Packages in R inside this app (${all})</summary><ul>` + (base.length ? `<li><b>Base R (${base.length})</b>, all the course uses: ${esc(base.join(", "))}.</li>` : "") + `<li><b>webR (1)</b>: webr, which runs R in the browser.</li>` + (RL.pkgs && RL.pkgs.length ? `<li><b>For the lab pages (${RL.pkgs.length})</b>, to show code and results; you never load them yourself: ${esc(RL.pkgs.join(", "))}.</li>` : `<li>The lab pages' packages are listed once R is saved on this device.</li>`) + `</ul></details>` : "");
+  const O = (G.links || {}).offline || {}, base = O.base_packages || [], P2 = storeParts(), all = base.length + 1 + (RL.pkgs || []).length;
+  const on = (L, all2) => {
+    if (all2 && !FRAMED) {
+      const w = whole(L);
+      return w.p < 0 ? esc(w.say) : w.p === 1 ? "✓ saved" : Math.floor(100 * w.p) + "% saved";
+    }
+    const x = L.find((x2) => x2.p < 0), n = L.reduce((s, x2) => s + x2.b, 0);
+    return FRAMED ? "online" : x ? esc(x.say) : L.every((x2) => x2.p === 1) ? "✓ saved" : `${Math.min(99, Math.floor(100 * L.reduce((s, x2) => s + (x2.b || 1) * x2.p, 0) / (n || L.length)))}% saved`;
+  };
+  const of = (...I) => P2.filter((x) => !x.g && I.includes(x.id)), row = (n, v, s) => `<tr><td>${n}</td><td>${v}</td><td>${s}</td></tr>`, rtip = tip(`<p>This R is part of me (webR: R that runs in your browser): the R console and the course labs use it. It is separate from R and RStudio installed on your computer, if you have them: the two never share files, packages or work.</p><p>A course that needs only base R gets the same results in both.</p>`);
+  const mine = [
+    { h: row("Ask Aria: my answers, my voice, the files you add", "", on(of("app", "voice", "reader"))) },
+    { h: row("Calendar", "", on(of("app"))) },
+    ...USES.console ? [{ h: row("R console" + rtip, RL.rv ? "R " + esc(RL.rv) : "", on(of("console"))) }] : [],
+    ...TOOLS.filter((t) => isCommon(t.id)).map((t) => ({ h: row(esc(t.name), t.version ? esc(t.name + " " + t.version) : "", FRAMED && t.bytes ? "opens in a new tab" : t.bytes ? on(of(t.id)) : on(of("app"))) }))
+  ];
+  const packs = COS().flatMap((c) => P2.filter((x) => x.g === c).sort((a, b) => (b.id === "labs") - (a.id === "labs")).map((x) => ({ g: c, h: row(x.id === "labs" ? "Course labs, one a week" : x.id === "words" ? "The course's own words, for Ask Aria" : esc(x.n), x.id === "labs" && c === ME ? vcell(RL.version) : "", on([x])) })));
+  return `<h2>Versions</h2><table class="vers"><thead><tr><th>Part</th><th>Version${tip(`<p>A part with no version of its own goes with the line above it, in colour.</p><p>${esc(NAME)}: the number, e.g. 1.0, is the course pack I was built with. The letter, e.g. 1.0.B, counts my own updates since.</p>`)}</th><th>On this device</th></tr></thead>` + parted(
+    "vers",
+    [...mine, ...packs],
+    3,
+    (x) => x.h,
+    (c) => `<td>${esc(c.version || "")}${c.version ? " · " : ""}${esc(modsOf(c).map((m) => (sem(m.cal) || {}).name || "Week 1 on " + longDay(m.cal.w1)).join(", ") || "no semester yet")}</td><td>${on(P2.filter((x) => x.g === c), 1)}</td>`,
+    `<tr class="grp"><th scope="rowgroup">${esc(NAME)}</th><td>${vcell(AVER)}</td><td>${FRAMED ? `online, inside ${esc(LMS)}` : INSTALLED() ? "installed" : "open in a browser tab"}</td></tr>`
+  ) + "</table>" + (RL.pkgs && RL.pkgs.length || base.length ? `<details class="pk"><summary>Packages in R inside this app (${all})</summary><ul>` + (base.length ? `<li><b>Base R (${base.length})</b>, all the course uses: ${esc(base.join(", "))}.</li>` : "") + `<li><b>webR (1)</b>: webr, which runs R in the browser.</li>` + (RL.pkgs && RL.pkgs.length ? `<li><b>For the lab pages (${RL.pkgs.length})</b>, to show code and results; you never load them yourself: ${esc(RL.pkgs.join(", "))}.</li>` : `<li>The lab pages' packages are listed once R is saved on this device.</li>`) + `</ul></details>` : "");
 }
 function offlineShort() {
   if (FRAMED) return "R runs online here";
@@ -6915,7 +7296,7 @@ function installCard(stay) {
   const draw = (late) => {
     const b = $("#instb");
     if (!b) return;
-    if (!Object.keys(KEYS).length) {
+    if (!Object.keys(KEYS).length && (!UAT || OWNSTORE)) {
       b.innerHTML = `<p>${wayIn()}</p>`;
       return;
     }
@@ -6945,10 +7326,50 @@ addEventListener("appinstalled", () => {
   $("#install").hidden = true;
   go(HOME);
 });
+let UATOUT = false, UATV = null;
+const uatName = (x) => `${vcell(x.version)}, build <b>${esc(x.build)}</b>`;
+function uatBox() {
+  if (!UAT) return "";
+  return `<div class="uatb"><p><b>This is the UAT copy</b>, for trying a version before students get it. It keeps its own saved work, apart from the live app.</p><p>Running now: ${uatName(UAT)}.${PK.uat.build !== UAT.build && (!UATV || UATV.build === UAT.build) ? " A part of me is still from another one: close me and open me again." : UATV && UATV.build !== UAT.build ? ` <b>A newer one is on the server:</b> ${uatName(UATV)}. Close me and open me again to get it.` : UATV ? " It is the newest." : ""}</p><p>Live when this copy was made: ${vcell(UAT.live)}.</p></div>`;
+}
+function uatMark() {
+  if (!UAT) return;
+  document.body.classList.add("uat");
+  document.title = NAME;
+  $("#abt").title = "About " + NAME;
+  for (const n of ["application-name", "apple-mobile-web-app-title"]) {
+    const m = document.querySelector(`meta[name="${n}"]`);
+    if (m) m.content = NAME;
+  }
+  $("#topfig").insertAdjacentHTML("beforeend", '<b class="uatt">UAT</b>');
+  uatAsk();
+}
+async function uatAsk() {
+  if (!UAT) return;
+  UATOUT = false;
+  if (navigator.onLine) try {
+    const r = await fetch("version.json?time=" + Date.now(), { cache: "no-store" });
+    if (r.ok) UATV = await r.json();
+    else UATOUT = true;
+  } catch (e) {
+    UATOUT = true;
+  }
+  const o = $("#uatout");
+  if (o) o.remove();
+  if (UATOUT) $(".top").insertAdjacentHTML("afterend", `<div id="uatout" role="status">I can't reach the UAT site, so this is the copy saved on this device.</div>`);
+  if (VIEW === "about") renderAbout();
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) uatAsk();
+});
+const ownWords = () => {
+  const L = ["Ask Aria", "the calendar", ...USES.console ? ["the R console"] : [], ...TOOLS.filter((t) => isCommon(t.id)).map((t) => esc(t.name))];
+  return `${L.slice(0, -1).join(", ")} and ${L[L.length - 1]} are always here, whatever your course. Each course then adds what is its own.`;
+};
 function renderAbout() {
   const code = esc(COURSE.code || "the course");
   const was = $("#spass") && ($("#spass").value || $("#ssay").textContent) && !ADMIN() ? $("#staffform") : null, typing = was && was.contains(document.activeElement);
-  $("#v-about").innerHTML = head("About " + NAME, "What it does, and how", "", "h-about") + `<p>${esc(W.about)}</p><p class="asklec">For anything I can't answer, ask your lecturer.</p>` + (INSTALLED() || FRAMED ? "" : `<h2>Install</h2><p><button class="tb gold" id="install2">Install ${esc(NAME)}</button></p>`) + (FRAMED ? "" : `<h2 id="ondevice">What I keep on this device</h2><div id="store">${storeBox()}</div><p class="muted">Weeks still to come are saved too, locked; each opens on its date. To free the space, clear this site's data in your browser's settings.</p>`) + `<h2 id="mywork">My work on this device</h2><p>${COS().some((c) => c.uses.includes("r") || c.uses.includes("console")) ? (COS().some((c) => c.uses.includes("r")) ? "The code you type in the labs and the R console, " : "The code you type in the R console, ") + (PK.tools && PK.tools.length ? "what you write in the tools, the files you add to them, " : "") + "your calendar events and the places you were last stay" : PK.tools && PK.tools.length ? "What you write in the tools, the files you add to them and your calendar events stay" : "Your calendar events stay"} on this device, for you only. On a shared computer, clear them when you finish.</p><p><button class="mini" id="clr">Clear my work from this device</button> <span id="clrsay" role="status"></span></p><h2>Your privacy</h2><ul><li>What you type stays on your device: your questions, your code, your calendar events. I don't use an online AI service. You can clear your work from this device (above).</li><li>A file you add is read on your device and not sent anywhere. I read text, such as R scripts, data files and notes, Word, PowerPoint and Excel files, PDFs, and the words in a picture. I can't see the picture itself, such as a photo or the shape of a chart.</li><li>If you speak, your browser turns your voice into text (online, in Chrome and Edge).</li>${FRAMED || PHONE || !USES.model ? "" : "<li>The language model is downloaded once from Hugging Face, a public store of open models. Like any website, it sees that a download was asked for, never what you ask me.</li>"}<li>${COS().length > 1 ? "Each course's" : "The"} weekly content stays open until two weeks after ${COS().length > 1 ? "its" : "the"} exam weeks${CAL && !ENDED && COS().length < 2 ? ` (${longDay(isoOf(lastOpen()))})` : ""}, then closes by itself.${STAYS("")}</li></ul><h2 id="sound">Microphone${USES.voice ? " and voice" : ""}</h2><div class="sound"><p><b>Microphone</b>: <span id="micpick">…</span> <button class="mini" id="mictest">Test it</button> <span class="lvl" id="mictest-lvl"></span> <span class="muted" id="micoff"></span></p>` + (!USES.voice ? "" : `<p><b>Auto-read</b> (the speaker in the ask box): ${VOICE.on ? "on: I read every new answer aloud" : "off: press the round button under an answer to hear that one"}. <button class="mini" id="voicetest">Hear my voice</button> <button class="mini" id="voiceflip">${VOICE.on ? "Turn auto-read off" : "Turn auto-read on"}</button> <span class="muted" id="avstat"></span></p><p><b>Speakers</b>: <span id="spklist">…</span></p>`) + `</div>` + sureBox() + (USES.model ? modelBox() : "") + versions() + credits() + `${AS && !JUMP ? `<p class="muted">Preview date: ${dayWeek(AS)}.</p>` : ""}` + (USES.passkey ? luckyBox() : "");
+  $("#v-about").innerHTML = head("About " + NAME, "What it does, and how", "", "h-about") + uatBox() + `<p>${ownWords()}</p><p>${esc(W.about)}</p><p class="asklec">For anything I can't answer, ask your lecturer.</p>` + (INSTALLED() || FRAMED ? "" : `<h2>Install</h2><p><button class="tb gold" id="install2">Install ${esc(NAME)}</button></p>`) + (FRAMED ? "" : `<h2 id="ondevice">What I keep on this device</h2><div id="store">${storeBox()}</div><p class="muted">Weeks still to come are saved too, locked; each opens on its date. To free the space, clear this site's data in your browser's settings.</p>`) + `<h2 id="mywork">My work on this device</h2><p>${COS().some((c) => c.uses.includes("r") || c.uses.includes("console")) ? (COS().some((c) => c.uses.includes("r")) ? "The code you type in the labs and the R console, " : "The code you type in the R console, ") + (PK.tools && PK.tools.length ? "what you write in the tools, " : "") + "the files you upload, your calendar events and the places you were last stay" : PK.tools && PK.tools.length ? "What you write in the tools, the files you add to them and your calendar events stay" : "Your calendar events stay"} on this device, for you only. On a shared computer, clear them when you finish.</p><p><button class="mini" id="clr">Clear my work from this device</button> <span id="clrsay" role="status"></span></p><h2>Your privacy</h2><ul><li>What you type stays on your device: your questions, your code, your calendar events. I don't use an online AI service. You can clear your work from this device (above).</li><li>A file you add is read on your device and not sent anywhere. I read text, such as R scripts, data files and notes, Word, PowerPoint and Excel files, PDFs, and the words in a picture. I can't see the picture itself, such as a photo or the shape of a chart.</li><li>If you speak, your browser turns your voice into text (online, in Chrome and Edge).</li>${FRAMED || PHONE || !USES.model ? "" : "<li>The language model is downloaded once from Hugging Face, a public store of open models. Like any website, it sees that a download was asked for, never what you ask me.</li>"}<li>${COS().length > 1 ? "Each course's" : "The"} weekly content stays open until two weeks after ${COS().length > 1 ? "its" : "the"} exam weeks${CAL && !ENDED && COS().length < 2 ? ` (${longDay(isoOf(lastOpen()))})` : ""}, then closes by itself.${STAYS("")}</li></ul><h2 id="sound">Microphone${USES.voice ? " and voice" : ""}</h2><div class="sound"><p><b>Microphone</b>: <span id="micpick">…</span> <button class="mini" id="mictest">Test it</button> <span class="lvl" id="mictest-lvl"></span> <span class="muted" id="micoff"></span></p>` + (!USES.voice ? "" : `<p><b>Auto-read</b> (the speaker in the ask box): ${VOICE.on ? "on: I read every new answer aloud" : "off: press the round button under an answer to hear that one"}. <button class="mini" id="voicetest">Hear my voice</button> <button class="mini" id="voiceflip">${VOICE.on ? "Turn auto-read off" : "Turn auto-read on"}</button> <span class="muted" id="avstat"></span></p><p><b>Speakers</b>: <span id="spklist">…</span></p>`) + `</div>` + sureBox() + (USES.model ? modelBox() : "") + versions() + credits() + `${AS && !JUMP ? `<p class="muted">Preview date: ${dayWeek(AS)}.</p>` : ""}` + (USES.passkey ? luckyBox() : "");
   soundBox();
   if (was) {
     $("#staffform").replaceWith(was);
@@ -6981,7 +7402,7 @@ document.addEventListener("click", (e) => {
   if (!b.dataset.sure) {
     b.dataset.sure = 1;
     b.textContent = "Yes, clear it";
-    say.textContent = "Your code, answers" + (PK.tools && PK.tools.length ? ", writing, added files" : "") + " and events on this device will be gone. This can't be undone.";
+    say.textContent = "Your code, answers" + (PK.tools && PK.tools.length ? ", writing" : "") + (PK.console || PK.tools && PK.tools.length ? ", uploaded files" : "") + " and events on this device will be gone. This can't be undone.";
     setTimeout(() => {
       if (b.isConnected && b.dataset.sure) {
         delete b.dataset.sure;
@@ -6998,6 +7419,10 @@ document.addEventListener("click", (e) => {
     const own = PK.courses.flatMap((c) => c.work || []);
     try {
       for (const k of Object.keys(localStorage)) if (k === "aria-events" || k.startsWith("aria-tool:") || PK.courses.some((c) => k === KN("trail", c) || k.startsWith(KN("tool:", c))) || own.some((x) => x.endsWith("*") ? k.startsWith(x.slice(0, -1)) : k === x)) localStorage.removeItem(k);
+    } catch (x) {
+    }
+    for (const d of PK.console && PK.console.databases || []) try {
+      indexedDB.deleteDatabase(d);
     } catch (x) {
     }
     for (const t of PK.tools || []) for (const d of t.databases || []) for (const id of isCommon(t.id) ? ["shared"] : PK.courses.filter((c) => c.uses.includes(t.id)).map((c) => c.id)) try {
@@ -7019,21 +7444,43 @@ document.addEventListener("click", (e) => {
     say.textContent = "✓ Cleared.";
   }, 300);
 });
-const MBS = (n) => n >= 1e9 ? (n / 1e9).toFixed(1) + " GB" : n >= 1e7 ? Math.round(n / 1e6) + " MB" : (n / 1e6).toFixed(1) + " MB";
-const RNET = () => !!USES.console && !((G.links || {}).offline || {}).worker && !COS().some((c) => c.uses.includes("labs"));
+const MBS = (n) => n >= 1e9 ? (n / 1e9).toFixed(1) + " GB" : n >= 1e7 ? Math.round(n / 1e6) + " MB" : Math.max(0.1, n / 1e6).toFixed(1) + " MB";
 function storeParts() {
-  const O = (G.links || {}).offline || {}, m = MODEL ? MODEL.M : null, all = RL.state === "saved", out = [];
-  out.push({ n: "Search and the course's pages", w: "finds my answers", b: 16e5, p: navigator.serviceWorker && navigator.serviceWorker.controller ? 1 : 0 });
-  for (const p of O.parts || []) out.push({ n: p.name, w: p.what, b: p.bytes, p: all ? 1 : Math.min(0.99, (p.have || 0) / (p.files || 1)) });
-  if (USES.voice) out.push({ n: "My voice", w: "recordings of my answers, every week's", b: AV.want || 0, p: AV.want ? Math.min(1, AV.have / AV.want) : 0 });
-  if (READER && READER.R.want) out.push({ n: "Reading PDFs and pictures", w: "finds the words in a file you add", b: READER.R.want, p: READER.R.state === "saved" ? 1 : Math.min(0.99, READER.R.have / READER.R.want) });
-  for (const t of TOOLS) if (t.bytes) {
-    const b = BIG[t.id];
-    out.push({ n: t.name, w: t.what || "", b: t.bytes, p: b && b.old ? 1 : !b || b.state === "none" || b.state === "open" ? -1 : b.state === "saved" ? 1 : Math.min(0.99, b.have / b.want) });
+  const O = labsOf(ME), m = MODEL ? MODEL.M : null, here = navigator.serviceWorker && navigator.serviceWorker.controller ? 1 : 0, out = [], cs = COS();
+  const share = (p) => RL.state === "saved" ? 1 : Math.min(0.99, (p.have || 0) / (p.files || 1)), con = (o) => o && (o.parts || []).find((p) => p.tool === "console");
+  out.push({ id: "app", n: "The app", w: "the menu, Ask Aria, the calendar and the search", b: PK.bytes || 1e6, p: here });
+  if (USES.voice) out.push({ id: "voice", n: "My voice", w: "recordings of my answers", b: AV.want || 0, p: AV.want ? Math.min(1, AV.have / AV.want) : 0 });
+  if (READER && READER.R.want) out.push({ id: "reader", n: "Reading PDFs and pictures", w: "finds the words in a file you add", b: READER.R.want, p: READER.R.state === "saved" ? 1 : Math.min(0.99, READER.R.have / READER.R.want) });
+  if (USES.console) {
+    const p = con(O), q = p ? null : cs.map((c) => c !== ME && con(c.labs)).find(Boolean), w = p || q ? "R itself; the course labs use it too" : "R itself";
+    out.push(p ? { id: "console", n: "R console", w, b: p.bytes, p: share(p) } : q && q.have >= q.files ? { id: "console", n: "R console", w, b: q.bytes, p: 1 } : { id: "console", n: "R console", w, b: 0, p: -1, say: "online only" });
   }
-  if (RNET()) out.push({ n: "R console", w: "needs the internet in this course", b: 0, p: -1 });
-  const no = PHONE || NOMODEL || m && m.state === "no";
-  if (USES.model) out.push({ n: "Language model", w: no ? "writes answers in my own words; for recent laptops only" : (m && m.name || "Qwen3-1.7B") + ", writes answers in my own words", b: no ? 0 : m && m.want || 112e7, p: no ? -1 : !m ? 0 : ["ready", "resting", "loading"].includes(m.state) ? 1 : m.have ? Math.min(0.99, m.have / (m.want || 1)) : 0 });
+  for (const t of TOOLS) {
+    const b = BIG[t.id], by = isCommon(t.id) ? null : cs.find((c) => c.uses.includes(t.id));
+    if (!isCommon(t.id) && !by) continue;
+    if (!t.bytes) {
+      if (by) out.push({ id: t.id, g: by, n: t.name, w: t.what || "", b: 0, p: here, small: 1 });
+      continue;
+    }
+    out.push({ id: t.id, g: by, n: t.name, w: t.what || "", b: t.bytes, ...b && b.old ? { p: 1 } : !b ? { p: -1, say: "…" } : b.state === "none" ? { p: -1, say: "not downloaded" } : b.state === "open" ? { p: -1, say: "online only" } : { p: b.state === "saved" ? 1 : Math.min(0.99, b.have / b.want) } });
+  }
+  const no = NOMODEL || (m ? m.state === "no" : PHONE && !localStorage.getItem("aria-model-phone"));
+  if (USES.model) out.push({
+    id: "model",
+    n: "Language model",
+    w: (no ? "" : (m && m.name || "Qwen3-1.7B") + ", ") + "writes answers in my own words",
+    b: no ? 0 : m && m.want || 112e7,
+    ...no ? { p: -1, say: PHONE ? `not available on ${TABLET ? "tablets" : "phones"}` : m && /free space/.test(m.why) ? "not enough free space" : "not applicable for this device" } : { p: !m ? 0 : ["ready", "resting", "loading"].includes(m.state) ? 1 : m.have ? Math.min(0.99, m.have / (m.want || 1)) : 0 }
+  });
+  const seen = {};
+  for (const c of cs) {
+    out.push({ id: "words", g: c, n: "The course's own words", w: "Ask Aria answers from them", b: c.bytes || 0, p: here });
+    const o = labsOf(c);
+    if (!c.uses.includes("labs") || !o) continue;
+    const was = seen[o.cache_prefix];
+    seen[o.cache_prefix] = c;
+    for (const p of o.parts || []) if (p.tool !== "console") out.push({ id: "labs", g: c, n: p.name, w: p.what, ...was ? { b: 0, p: -1, say: `the same as ${was.code}'s`, same: 1 } : c === ME ? { b: p.bytes, p: share(p) } : labsAll(o) ? { b: p.bytes, p: 1 } : { b: 0, p: -1, say: "when you open the course" } });
+  }
   return out;
 }
 function storeSum() {
@@ -7043,25 +7490,61 @@ function storeSum() {
 function storeBox() {
   const { P: P2, use, tot, have, done, pct } = storeSum();
   const next = use.find((x) => x.p < 1), off = !navigator.onLine;
-  return (FULL ? `<p class="asklec"><b>There isn't enough free space on this device to save the labs.</b> Everything still works online. Free about ${MBS(((G.links || {}).offline || {}).bytes || 17e7)}, and I'll go on by myself.</p>` : "") + `<p>${done ? RNET() ? "✓ <b>Everything but the R console is saved.</b> The rest works with no internet." : "✓ <b>Everything is saved.</b> I work with no internet." : `<b class="big">${pct}% saved</b> (the ring at the top): ${MBS(have)} of ${MBS(tot)}.</p><p><b>You can use everything now.</b> The rest is saved quietly, one part after another${off ? ", when you're back online" : ""}, so that I also work with no internet. A break does no harm: it goes on where it stopped.`}</p><table class="store"><tr><th>Part</th><th>Size</th><th>Saved</th></tr>` + P2.map((x) => {
+  const cells = (x, now = x === next) => {
     const c = Math.floor(100 * x.p);
-    return `<tr><td><b>${esc(x.n)}</b><span>${esc(x.w)}</span></td><td class="nw">${x.p < 0 ? "–" : x.b ? MBS(x.b) : "…"}</td><td class="nw">${x.p < 0 ? "not on this device" : x.p === 1 ? "✓ 100%" : `<i class="bar" style="--p:${c}%"></i>${c || x !== next ? c + "%" : "starting"}`}</td></tr>`;
-  }).join("") + `<tr class="sum"><td><b>Total</b></td><td class="nw"><b>${MBS(tot)}</b></td><td class="nw"><b>${done ? "✓ 100%" : pct + "%"}</b></td></tr></table>`;
+    return `<td class="nw">${x.p < 0 && !x.all || x.small ? "–" : x.b ? MBS(x.b) : "…"}</td><td${x.p < 0 ? "" : ' class="nw"'}>${x.p < 0 ? esc(x.say) : x.p === 1 ? "✓ 100%" : `<i class="bar" style="--p:${c}%"></i>${c || !now ? c + "%" : "starting"}`}</td>`;
+  };
+  return (FULL ? `<p class="asklec"><b>There isn't enough free space on this device to save the labs.</b> Everything still works online. Free about ${MBS(((G.links || {}).offline || {}).bytes || 17e7)}, and I'll go on by myself.</p>` : "") + `<p>${done ? P2.some((x) => x.id === "console" && x.p < 0) ? "✓ <b>Everything but the R console is saved.</b> The rest works with no internet." : "✓ <b>Everything is saved.</b> I work with no internet." : `<b class="big">${pct}% saved</b> (the ring at the top): ${MBS(have)} of ${MBS(tot)}.</p><p><b>You can use everything now.</b> The rest is saved quietly, one part after another${off ? ", when you're back online" : ""}, so that I also work with no internet. A break does no harm: it goes on where it stopped.`}</p><table class="store"><thead><tr><th>Part</th><th>Size</th><th>Saved</th></tr></thead>` + parted("store", P2, 3, (x) => `<tr><td><b>${esc(x.n)}</b><span>${esc(x.w)}</span></td>${cells(x)}</tr>`, (c, L) => cells(whole(L), L.includes(next))) + `<tbody><tr class="sum"><td><b>Total</b></td><td class="nw"><b>${MBS(tot)}</b></td><td class="nw"><b>${done ? "✓ 100%" : pct + "%"}</b></td></tr></tbody></table>`;
 }
+const CPOPEN = /* @__PURE__ */ new Set();
+function parted(t, P2, cols, row, line, top) {
+  const one = (s) => `<tr class="grp"><th colspan="${cols}" scope="rowgroup">${s}</th></tr>`, cs = COS();
+  return `<tbody>${top || one(esc(NAME))}${P2.filter((x) => !x.g).map(row).join("")}</tbody>` + (cs.length ? `<tbody class="cp">${one(cs.length > 1 ? "Course packs" : "Course pack")}` + cs.map((c) => {
+    const L = P2.filter((x) => x.g === c), k = t + ":" + c.id, on = CPOPEN.has(k);
+    return `<tr class="sub"><th scope="row"><button type="button" class="cpb" data-cp="${esc(k)}" aria-expanded="${on}"><span>${esc(cname(c))}</span></button></th>${line(c, L)}</tr>` + (on ? L.map((x) => row(x).replace("<tr>", '<tr class="in">')).join("") : "");
+  }).join("") + "</tbody>" : "");
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest(".cpb");
+  if (!b) return;
+  const k = b.dataset.cp;
+  CPOPEN.delete(k) || CPOPEN.add(k);
+  b.focus({ preventScroll: true });
+  drawStore(true);
+});
+function whole(L) {
+  const use = L.filter((x) => x.p >= 0), b = use.reduce((n, x) => n + x.b, 0), no = L.find((x) => x.p < 0 && !x.same);
+  return no ? { b, all: b > 0, p: -1, say: no.id === "labs" ? "its labs " + no.say : no.say } : { b, p: use.every((x) => x.p === 1) ? 1 : Math.min(0.99, use.reduce((n, x) => n + (x.b || 1) * x.p, 0) / (b || use.length)) };
+}
+const cname = (c) => c.code + (c.title ? " " + c.title : "");
 let storeT = 0;
 function storeSoon() {
   if (storeT || !$("#store")) return;
   storeT = setTimeout(() => {
     storeT = 0;
-    rlabCount().then(() => {
-      const s = $("#store");
-      if (s) s.innerHTML = storeBox();
-    });
+    if ($("#v-about .tip[aria-expanded=true]")) return storeSoon();
+    rlabCount().then(() => drawStore());
   }, 700);
+}
+function drawStore(all) {
+  const s = $("#store"), v = $("table.vers"), f = document.activeElement, at = f && f.dataset.cp, y = at && f.getBoundingClientRect().top;
+  if (s) s.innerHTML = storeBox();
+  if (v && (all || at || !v.contains(document.activeElement))) {
+    const d = document.createElement("div");
+    d.innerHTML = versions();
+    v.replaceWith(d.querySelector("table.vers"));
+  }
+  if (at) {
+    const b = document.querySelector(`.cpb[data-cp="${CSS.escape(at)}"]`);
+    if (b) {
+      b.focus({ preventScroll: true });
+      scrollBy(0, b.getBoundingClientRect().top - y);
+    }
+  }
 }
 function modelBox() {
   const m = MODEL ? MODEL.M : null, gb = (n) => (n / 1e9).toFixed(2);
-  const now = FRAMED ? `Inside ${esc(LMS)} I answer with a fast search. Install ${esc(NAME)} on your laptop for the smarter answers.` : !m || m.state === "no" ? `On this device I answer with a fast search of the course's pages${m && m.why ? ": the language model needs a recent laptop (" + esc(m.why) + ")" : ""}.` : ["ready", "resting"].includes(m.state) ? "✓ Ready: it works here with no internet." : m.state === "loading" ? "Saved, and starting now. Until it's ready, I answer with a fast search." : `Being saved quietly${m.have ? `: ${gb(m.have)} of ${gb(m.want)} GB` : ", after R, the labs and my voice"}. Until it's ready, I answer with a fast search; you don't need to wait.`;
+  const now = FRAMED ? `Inside ${esc(LMS)} I answer with a fast search. Install ${esc(NAME)} on your laptop for the smarter answers.` : PHONE && (!m || m.state === "no") ? `On a ${TABLET ? "tablet" : "phone"} I answer with a fast search of the course's pages. The language model is not available on ${TABLET ? "tablets" : "phones"}: it needs more memory.` : !m || m.state === "no" ? `On this device I answer with a fast search of the course's pages${m && m.why ? ": the language model needs a recent laptop (" + esc(m.why) + ")" : ""}.` : ["ready", "resting"].includes(m.state) ? "✓ Ready: it works here with no internet." : m.state === "loading" ? "Saved, and starting now. Until it's ready, I answer with a fast search." : `Being saved quietly${m.have ? `: ${gb(m.have)} of ${gb(m.want)} GB` : ", after R, the labs and my voice"}. Until it's ready, I answer with a fast search; you don't need to wait.`;
   return `<h2 id="model">Smarter answers on laptops</h2><p id="mstat">${now}</p><p>A small language model (${esc(m && m.name || "Qwen3-1.7B")}) on your laptop helps me explain ${W.ideas}, from the course's own pages. It runs on your device, not online. For course rules and R help, I give you the course's exact words.${tip(`<p>It is about 1.1 GB, saved once from Hugging Face, a public store of open models, then works with no internet. What you ask is never sent anywhere.</p><p>It can be wrong, so the course's own words always stand under each of its answers. If the two differ, the course's words are right.</p><p>Phones and tablets keep the fast search: they don't have enough memory for the model.</p>`)}</p>`;
 }
 let mshown = 0;
@@ -7207,7 +7690,7 @@ async function openWeeks() {
   for (const w of OPEN.weeks) {
     const k = keyOf(w.week), opens = mondayOf(w.opens);
     if (!k || ENDED || UNLOCKED.has(w.week)) continue;
-    const due = !CAL || opens === null || TODAY >= opens;
+    const due = !CAL || opens === null || TODAY >= opens || !!UAT && !JUMP && !!store.get(KN("staff"), null);
     if (await kid(k) !== w.kid) {
       if (due) STALE = true;
       continue;
@@ -7331,7 +7814,8 @@ async function start() {
     EXAMW = c.exam_weeks || EXAMW;
   }
   plugIn();
-  $("#brandname").innerHTML = esc(NAME).replace(/^Hey (?=.)/, '<span class="rb">Hey</span> ');
+  uatMark();
+  $("#brandname").innerHTML = esc(UAT ? NAME.replace(/ UAT$/, "") : NAME).replace(/^Hey (?=.)/, '<span class="rb">Hey</span> ');
   $("#install").innerHTML = `Install<span class="hide-xs">${esc(NAME)}</span>`;
   $("#install").setAttribute("aria-label", "Install " + NAME);
   installBtn();

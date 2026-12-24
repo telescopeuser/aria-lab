@@ -110,16 +110,72 @@ button {
 #told button {
   margin: 2px 0 2px 10px;
 }
-#pick select {
-  font: inherit;
-  min-height: 44px;
-  max-width: 52vw;
-  margin-left: 6px;
-  padding: 0 8px;
-  border: 1.5px solid #6a6e80;
-  border-radius: 10px;
-  background: #fff;
-  color: #6F52C8;
+#nbs {
+  max-width: 62vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+button:disabled {
+  color: #6a6e80;
+  border-color: #b9bcc8;
+  cursor: default;
+}
+#books {
+  margin: 0;
+  padding: 4px 14px 8px;
+  border-bottom: 1px solid #dcdee6;
+  background: #F3F4F8;
+  font-size: 16px;
+  max-height: 46vh;
+  overflow: auto;
+  flex: none;
+}
+#books ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+#books li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 4px 0;
+  border-bottom: 1px solid #dcdee6;
+}
+#books li button {
+  margin: 0;
+  flex: none;
+}
+#books li button:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  border-color: transparent;
+  background: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#books li button[aria-current] {
+  font-weight: 700;
+}
+#books > button {
+  margin: 8px 0 0;
+}
+@media (max-height:480px) {
+  #pick {
+    padding: 2px 10px;
+  }
+  #pick button,
+  #books button {
+    min-height: 38px;
+  }
+  #note,
+  #new,
+  #told {
+    padding: 4px 10px;
+  }
 }
 [hidden] {
   display: none !important;
@@ -133,7 +189,8 @@ iframe {
 </style></head><body>
 <p id="note" role="status" style="margin:0">Python is starting. The first run takes about half a minute.</p>
 <p id="new" role="status" style="margin:0" hidden><span></span><button></button></p>
-<div id="pick" hidden><label hidden>Notebook: <select></select></label><button id="del" hidden>Delete</button><button id="add">Add a file</button><input id="file" type="file" accept=".csv,.tsv,.txt,.json,.ipynb,text/csv,text/plain,text/tab-separated-values,application/json" hidden><div id="files" role="group" aria-label="Your files" hidden></div></div>
+<div id="pick" hidden><button id="nbs" aria-expanded="false" aria-controls="books" disabled>Notebooks</button><button id="add">Add a file</button><input id="file" type="file" accept=".csv,.tsv,.txt,.json,.ipynb,text/csv,text/plain,text/tab-separated-values,application/json" hidden><div id="files" role="group" aria-label="Your files" hidden></div></div>
+<div id="books" role="group" aria-label="Your notebooks" hidden></div>
 <p id="told" role="status" hidden></p>
 <script>
 const NB = /\.ipynb(\.(json|txt))?$/i;
@@ -342,13 +399,27 @@ async function keep() {
   const w = current();
   if (w && w.context.model.dirty) await w.context.save();
 }
+const names = async () => new Set((await files().get("")).content.map((x) => x.path)), free = async (stem) => {
+  const L = await names();
+  let p = stem + ".ipynb";
+  for (let i = 2; L.has(p); i++) p = `${stem} ${i}.ipynb`;
+  return p;
+};
 async function fresh() {
   await keep();
-  const m = await files().newUntitled({ type: "notebook" });
-  await files().save(m.path, { type: "notebook", format: "json", content: { cells: [{ cell_type: "code", id: "first", source: "", metadata: {}, outputs: [], execution_count: null }], metadata: { kernelspec: { name: "python", display_name: "Python (Pyodide)", language: "python" }, language_info: { name: "python" } }, nbformat: 4, nbformat_minor: 5 } });
-  show(m.path);
+  const p = await free("Untitled");
+  await files().save(p, { type: "notebook", format: "json", content: { cells: [{ cell_type: "code", id: "first", source: "", metadata: {}, outputs: [], execution_count: null }], metadata: { kernelspec: { name: "python", display_name: "Python (Pyodide)", language: "python" }, language_info: { name: "python" } }, nbformat: 4, nbformat_minor: 5 } });
+  show(p);
 }
 function tame() {
+  const D = files(), move = D.rename.bind(D);
+  D.rename = async (a, b) => {
+    if (IPYNB.test(a) && !IPYNB.test(b)) b += ".ipynb";
+    if (a === b)
+      return D.get(a);
+    if ((await names()).has(b)) throw new Error("Another notebook has this name. Choose another name.");
+    return move(a, b);
+  };
   const C = app.commands, run = C.execute.bind(C), seen = C.isVisible.bind(C);
   C.isVisible = (c, a) => !HIDE.test(c) && seen(c, a);
   C.execute = (c, a) => {
@@ -363,12 +434,21 @@ function tame() {
     return run(c, a);
   };
 }
+const STARTS = note.textContent, SLOW = "Python is still starting. This can take a few minutes on a slow device. Your notebooks are safe: if you reload the page, Python only starts again.";
+let longer = 0, HOLD = 0;
+const slow = (first) => {
+  if (!note.hidden && (first && note.textContent === STARTS || note.textContent.startsWith(SLOW))) say2(SLOW + (LATER.length + HOLD ? " What you added a moment ago is not in them yet: add it again after that." : ""));
+};
 function show(p) {
   path = p;
   clearTimeout(timer);
+  books(false);
+  $("#nbs").disabled = true;
   if (f) f.remove();
   app = null;
-  say2("Python is starting. The first run takes about half a minute.");
+  say2(STARTS);
+  clearTimeout(longer);
+  longer = setTimeout(() => slow(true), 45e3);
   f = document.createElement("iframe");
   f.title = "Python notebook";
   f.src = `site/at-${encodeURIComponent(id)}/notebooks/index.html?path=${encodeURIComponent(p)}`;
@@ -376,7 +456,7 @@ function show(p) {
   const mine = f;
   f.addEventListener("load", () => {
     const w2 = mine.contentWindow, st = w2.document.createElement("style"), out = w2.open.bind(w2);
-    st.textContent = "#jp-NotebookLogo{display:none!important}@media(pointer:coarse){:root,body{--jp-code-font-size:16px!important}.cm-editor,.cm-content,input,select,textarea{font-size:16px!important}.jp-Toolbar-item jp-button{min-width:38px;min-height:38px}}";
+    st.textContent = "#jp-NotebookLogo{display:none!important}@media(pointer:coarse){:root,body{--jp-code-font-size:16px!important}.cm-editor,.cm-content,input,select,textarea{font-size:16px!important}.jp-Toolbar-item jp-button{min-width:38px;min-height:38px;margin:2px;align-items:center;border-radius:9px}.jp-NotebookPanel-toolbar{min-height:42px!important;height:42px!important;align-items:center}.jp-Toolbar-item jp-button:hover{background:transparent}.jp-Toolbar-item jp-button:active{background:#e4dcf7}}@media(max-width:600px),(max-height:480px){.jp-WindowedPanel-outer{background:#fff!important}}";
     w2.document.head.append(st);
     w2.open = (u, ...a) => {
       const x = new URL(u || "about:blank", w2.location.href);
@@ -414,41 +494,110 @@ function show(p) {
             say({ type: "save", text: JSON.stringify({ path: p }) });
           }
           watch(w);
-          list();
+          const set = w.setConfig;
+          if (set) w.setConfig = (x) => {
+            set.call(w, x);
+            fit();
+          };
+          fit();
+          list().then(() => {
+            if (document.hasFocus() && document.activeElement === document.body) $("#nbs").focus();
+          });
           const L = LATER.splice(0);
           (async () => {
             for (const x of L) await putCell(x);
           })();
           if (WAITS) $("#told").hidden = true;
+          WAITS = false;
+          slow();
         }, gone);
       }
     } else if (w.isDisposed || !open && [...mine.contentDocument.querySelectorAll(".jp-Dialog-header")].some((x) => /^File Load Error/.test(x.textContent))) return gone();
     if (!w && (!--left || /Could not find/.test((mine.contentDocument && mine.contentDocument.body || {}).innerText || ""))) gone();
   }, 200);
 }
-async function list() {
-  const L = (await files().get("")).content.filter((x) => x.type === "notebook").map((x) => x.path).sort(), box = $("#pick"), s = box.querySelector("select"), b = $("#del");
-  box.hidden = false;
-  box.querySelector("label").hidden = L.length < 2;
-  b.hidden = path === FIRST;
-  s.replaceChildren(...L.map((x) => new Option(x.replace(IPYNB, ""), x, false, x === path)));
-  s.onchange = async () => {
-    await keep();
-    show(s.value);
-  };
-  b.onclick = async () => {
-    if (!confirm(`Delete "${path.replace(IPYNB, "")}"? This can't be undone.`)) return;
-    const p = path;
-    clearTimeout(timer);
-    show(FIRST);
-    const wait = setInterval(async () => {
-      if (!app) return;
-      clearInterval(wait);
-      await files().delete(p);
-      if (path === FIRST) list();
-    }, 200);
-  };
+const SLIM = matchMedia("(max-width:600px)"), LOW = matchMedia("(max-height:480px)");
+function fit() {
+  const w = current(), n = w && w.content;
+  if (!n || !n.editorConfig) return;
+  const on = SLIM.matches, E = n.editorConfig;
+  if (!!E.code.lineWrap !== on) n.editorConfig = { ...E, code: { ...E.code, lineWrap: on, lineNumbers: on } };
+  const past = !on && !LOW.matches;
+  if (n.notebookConfig.scrollPastEnd !== past) n.notebookConfig = { ...n.notebookConfig, scrollPastEnd: past };
 }
+for (const m of [SLIM, LOW]) m.addEventListener("change", fit);
+async function list() {
+  const L = (await files().get("")).content.filter((x) => x.type === "notebook").map((x) => x.path).sort((a, b2) => (b2 === FIRST) - (a === FIRST) || a.localeCompare(b2)), box = $("#books"), b = $("#nbs"), ul = document.createElement("ul"), nu = document.createElement("button");
+  $("#pick").hidden = false;
+  b.disabled = !READY;
+  b.textContent = L.length > 1 ? `Notebooks (${L.length}) ▾` : "Notebooks ▾";
+  b.onclick = async () => {
+    const open = box.hidden;
+    if (open) await list();
+    books(open);
+  };
+  for (const p of L) {
+    const li = document.createElement("li"), o = document.createElement("button"), d = document.createElement("button"), n = p.replace(IPYNB, "");
+    o.textContent = n + (p === path ? " (open)" : "");
+    if (p === path) o.setAttribute("aria-current", "true");
+    o.onclick = async () => {
+      books(false);
+      if (p === path) return f.focus();
+      await keep();
+      show(p);
+    };
+    d.textContent = p === FIRST ? "Start again" : "Delete";
+    d.setAttribute("aria-label", p === FIRST ? `Start ${n} again` : `Delete ${n}`);
+    d.onclick = () => {
+      if (confirm(p === FIRST ? `Start "${n}" again? What you wrote in it is deleted. This can't be undone.` : `Delete "${n}"? This can't be undone.`)) drop(p);
+    };
+    li.append(o, d);
+    ul.append(li);
+  }
+  nu.textContent = "New notebook";
+  nu.onclick = () => {
+    books(false);
+    fresh();
+  };
+  box.replaceChildren(ul, nu);
+}
+function books(open) {
+  const box = $("#books"), b = $("#nbs");
+  box.hidden = !open;
+  b.setAttribute("aria-expanded", open);
+}
+async function drop(p) {
+  const mine = p === path, n = p.replace(IPYNB, "");
+  if (p !== FIRST && !(await names()).has(p)) {
+    await list();
+    $("#nbs").focus();
+    return told(`${n} isn't here any more: another window deleted it or gave it a new name.`);
+  }
+  try {
+    if (mine) {
+      clearTimeout(timer);
+      await keep().catch(() => {
+      });
+      clearTimeout(timer);
+    }
+    await files().delete(p);
+  } catch (e) {
+    return told(`${p.replace(IPYNB, "")} couldn't be deleted. Close Hey Aria's other windows, then try again.`);
+  }
+  if (mine) show(FIRST);
+  else {
+    await list();
+    books(true);
+    $("#nbs").focus();
+  }
+  told(p === FIRST ? "My notebook is as it was at the start." : `${p.replace(IPYNB, "")} is deleted.`);
+}
+$("#books").addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    books(false);
+    $("#nbs").focus();
+  }
+});
 const FIRST = "My notebook.ipynb";
 const HAVE = /* @__PURE__ */ new Map(), VAR = /* @__PURE__ */ new Map(), TEMP = /* @__PURE__ */ new Set(), DATA = /\.(csv|tsv|txt|json)$/i, MOST = 2e7;
 const db = (mode, act) => new Promise((yes, no) => {
@@ -474,10 +623,10 @@ const take = (n, r) => {
 };
 const loadFiles = async () => {
   try {
-    const names = await db("readonly", (s) => s.getAllKeys()), all = await db("readonly", (s) => s.getAll());
+    const names2 = await db("readonly", (s) => s.getAllKeys()), all = await db("readonly", (s) => s.getAll());
     HAVE.clear();
     VAR.clear();
-    names.forEach((n, i) => take(n, all[i]));
+    names2.forEach((n, i) => take(n, all[i]));
   } catch (e) {
   }
   chips();
@@ -532,6 +681,7 @@ function told(text, code) {
         LATER.push(code);
         told("Python is starting. The line goes into your notebook when it is open.");
         WAITS = true;
+        slow();
         return;
       }
       putCell(code);
@@ -617,13 +767,16 @@ async function addNotebook(name, y) {
   if (!nb) return told(`${name} can't be opened: it isn't a notebook, or it is a very old one.`);
   if (!READY) {
     told(`${name} opens as soon as Python has started.`);
+    WAITS = true;
+    HOLD++;
+    slow();
     for (let i = 0; !READY && i < 900; i++) await new Promise((y2) => setTimeout(y2, 200));
+    HOLD--;
+    slow();
     if (!READY) return told(`Python hasn't started, so ${name} isn't added. Add it again when a notebook is open.`);
   }
   await keep();
-  const L = new Set((await files().get("")).content.map((x) => x.path)), stem = name.replace(NB, "") || "Notebook";
-  let p = stem + ".ipynb";
-  for (let i = 2; L.has(p); i++) p = `${stem} ${i}.ipynb`;
+  const p = await free(name.replace(NB, "") || "Notebook");
   await files().save(p, { type: "notebook", format: "json", content: nb });
   show(p);
   told("This notebook is now yours to change. Run its cells only if you trust the person who made it.");
@@ -697,17 +850,8 @@ function watch(w) {
       if (model.dirty && mine === f) save();
     }, 700);
   });
-  w.context.pathChanged.connect(async () => {
-    const p = w.context.path;
-    if (!IPYNB.test(p)) {
-      try {
-        await files().rename(p, p + ".ipynb");
-      } catch (e) {
-        say2("Another notebook has this name. Choose another name.");
-      }
-      return;
-    }
-    path = p;
+  w.context.pathChanged.connect(() => {
+    path = w.context.path;
     if (path !== was) {
       was = path;
       say({ type: "save", text: JSON.stringify({ path }) });

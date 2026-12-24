@@ -4,6 +4,7 @@
  "page": "index.html",
  "licence": "JupyterLite (BSD-3) and Pyodide (MPL-2.0), with NumPy, pandas and Matplotlib: LICENCES.txt",
  "site": "site",
+ "version_in": ["static/pyodide/pyodide-lock.json", "info", "python"],
  "what": "notebooks, only if you ask for it",
  "databases": [
   "Hey Aria Python {course}",
