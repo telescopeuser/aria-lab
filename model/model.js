@@ -46,6 +46,8 @@ export async function start(hooks) {
   Object.assign(H, hooks);
   Object.assign(SAY, H.prompts || {});
   if (H.terms) TERMS = new RegExp(H.terms, "i");
+  if (H.exact) EXACT = new RegExp(H.exact, "i");
+  if (H.closed) SHUT = new RegExp(H.closed, "i");
   C = await (await fetch("model/model.json")).json();
   M.name = C.name;
   setNever(H.never);
@@ -242,7 +244,7 @@ async function say(messages, onText, signal, max = 260, temperature = 0.2) {
 const nums = (s) => (s.replace(/(\d),(?=\d{3}\b)/g, "$1").match(/\d+(\.\d+)?/g) || []).map(Number);
 const WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13 };
 export const NONE = /not[ _]found|can'?t find|cannot find|could ?n[o']t find|(do(es)?|did) ?n[o']t (answer|mention|say|specify|contain|provide)|not (mentioned|covered|provided|specified) in|no information/i;
-let NEVER = [], TERMS = /(?!)/;
+let NEVER = [], TERMS = /(?!)/, EXACT = /(?!)/, SHUT = /(?!)/;
 export const setNever = (a) => {
   NEVER = (a || []).map((x) => new RegExp(x, "i"));
 };
@@ -264,7 +266,7 @@ export const SAY = {
 };
 export function passages(r, q, n = 0, len = 1e3, plain = false) {
   const k = plain ? "" : kind(q, r);
-  if (k === "idea") r = r.filter((x) => /^Week \d\d\b/.test(x.d.src) || /Glossary/i.test(x.d.sec));
+  if (k === "idea") r = r.filter((x) => x.d.unit || /Glossary/i.test(x.d.sec));
   n = n || (k === "rule" ? 4 : 3);
   const qs = new Set(q.toLowerCase().match(/[a-z.]{4,}/g) || []);
   return r.slice(0, n).map((x) => {
@@ -325,10 +327,10 @@ Question: ${q}` }], () => {
 }
 export const RULE = /\b(marks?|marked|marking|grad(e|es|ed|ing)|gpa|worth|weight(age|ing)|deadlines?|due|late(r|ness)?|extensions?|submi(t|ts|tted|ssion|ssions)|quiz(zes)?|exams?|finals?|midterms?|make-?up|projects?|teams?|teammates?|group ?mates?|peer|participation|attend(ance)?|absen(t|ce|ces)|missed|sick|mcs?|tests? (count|marks?)|calculators?|cheat(ing)?|a4|allowed|permitted|chatgpt|(gen-?)?ai|consultation|coordinators?|lecturers?|professors?|profs?|tutors?|syllabus|worked answers?|waivers?|appeals?|recorded|recordings?|who (is|do|should)|e-?mail|textbooks?|slides?|labels?|sheet|courses?|class(es)?|semester)\b/i;
 const CARE = /\b(kill|suicid\w*|self[- ]?harm|hurt myself|end (it|my life)|die|dying|don'?t want to (be here|live|go on)|dont want to (be here|live|go on)|hopeless|depress\w*|panic|can'?t cope|cannot cope|breakdown)\b/i;
-const CLOSED = /\b(games?|decisions?|bridge question|board meeting|booking limit|answer key|option [a-f]|which (one|option|model) wins|what'?s the answer|just tell me|solve|M ?\d+\.\d+|P ?\d+\.\d+)\b/i;
+const CLOSED = /\b(answer key|option [a-f]|which (one|option|model) wins|what'?s the answer|just tell me|solve)\b/i;
 export function kind(q, r) {
-  if (!r.length || q.split(/\s+/).length > 60 || CARE.test(q) || CLOSED.test(q) || /^(Aria's R help|Common questions|Student Handbook glossary)$/.test(r[0].d.src)) return "";
-  return RULE.test(q) || TERMS.test(q) || !/^Week \d\d\b/.test(r[0].d.src) ? "rule" : "idea";
+  if (!r.length || q.split(/\s+/).length > 60 || CARE.test(q) || CLOSED.test(q) || SHUT.test(q) || r[0].d.src === "Aria's R help" || EXACT.test(r[0].d.src)) return "";
+  return RULE.test(q) || TERMS.test(q) || !r[0].d.unit ? "rule" : "idea";
 }
 export const leads = (q, r) => kind(q, r) === "idea";
 export const wake = () => {

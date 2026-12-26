@@ -173,7 +173,7 @@ async function pdfjs() {
 }
 const SCANS = 8;
 export async function pdf(buf, max, tell = () => {
-}, stop = () => false) {
+}, stop = () => false, last = Infinity, most = SCANS) {
   const P = await pdfjs();
   let doc;
   try {
@@ -185,7 +185,7 @@ export async function pdf(buf, max, tell = () => {
   const out = [];
   let size = 0, scans = 0, left = 0, blank = 0, read = 0, cut = false;
   try {
-    for (let i = 1; i <= doc.numPages; i++) {
+    for (let i = 1; i <= Math.min(doc.numPages, last); i++) {
       if (stop()) throw new Error("stopped");
       if (size > max) {
         cut = true;
@@ -194,7 +194,7 @@ export async function pdf(buf, max, tell = () => {
       const pg = await doc.getPage(i), t = pageText(await pg.getTextContent());
       let words = t;
       if (t.replace(/\s/g, "").length < 12 && await hasPicture(P, pg)) {
-        if (scans >= SCANS) {
+        if (scans >= most) {
           left++;
           words = t;
         } else {
@@ -225,6 +225,18 @@ async function hasPicture(P, pg) {
   const o = await pg.getOperatorList(), k = /* @__PURE__ */ new Set([P.OPS.paintImageXObject, P.OPS.paintInlineImageXObject, P.OPS.paintImageMaskXObject, P.OPS.paintInlineImageXObjectGroup]);
   return o.fnArray.some((f) => k.has(f));
 }
+const FFI = /^((in|co)?e|(in)?su|di|(back|box|post)?o|un?o|a|rea|disa|una|pu|gri|mu|sta|tra)$/i, FFL = /^(sni|shu|ba|wa|ra|ri|scu|mu|ru|sou|trou|du|reshu|hu|pi|su)$/i, FF = /^((in|un)?di|(in|un)?e|(un)?o|a|una|bu|su|co|sta|stu|chau|du|cu|pu|ri|ra|gra|hu|blu|scru|mu|tari|sheri|plainti|mi|to|payo|cuto|trade-?o|ca)$/i;
+export const letters = (t) => !t.includes("\0") ? t : t.replace(/\0/g, (_, i) => {
+  const a = /(?:[A-Z]?[a-z]*|[A-Z]*)$/.exec(t.slice(Math.max(0, i - 24), i).replace(/\0/g, "f"))[0], b = /^[A-Za-z]*/.exec(t.slice(i + 1, i + 25))[0];
+  if (!a && !b) return "";
+  if (/\d/.test(t[i - 1] || "") || /^[A-Z]/.test(b) && !/[A-Z]$/.test(a)) return " ";
+  if (!b) return !a || /^(sci|wi|hi|semi)$/i.test(a) ? "fi" : "ff";
+  if (/f$/i.test(a)) return /^(i(ne|ct)|[aou]|e$|ed$|es$|er$|ing$)/.test(b) ? "fl" : "fi";
+  if (FFI.test(a) && /^(c([eius]|$)|liat|rm(?!w)|x|n[gi]|ne|t(ti|$|s$)|gy|sh|dav)/.test(b) && !(/^e$/i.test(a) && /^n/.test(b)) && !(/^tra$/i.test(a) && !/^c/.test(b))) return "ffi";
+  if (FFL.test(a) && /^(e|ed|es|er|ers|ing|y)$/.test(b) && !(/^su$/i.test(a) && /^er/.test(b)) || /^o$/i.test(a) && /^(ine|oad)/.test(b) || /^a$/i.test(a) && /^(ue|ict)/.test(b)) return "ffl";
+  if (FF.test(a) && /^(e[cnrtsdegi]|or|ai|ix|us|ing|s|a[lb]|o[lc]|r|w|h)/.test(b) && !(/^a$/i.test(a) && /^(e(?!c)|oa|us)/.test(b))) return "ff";
+  return /^[ouy]/.test(b) || /^i(?!e)/.test(b) || /^at/.test(b) && !/^\S+ (currenc|money)/.test(t.slice(i, i + 25)) || /^a(?!t|sco|bl|bil|nc|nt)/.test(b) || /^e(ct|x|ss|et|sh|ts?$)/.test(b) || !a && /^e(?!l|r|n)/.test(b) ? "fl" : "fi";
+});
 function pageText(tc) {
   let o = "", last = null;
   for (const it of tc.items) {
@@ -241,5 +253,5 @@ function pageText(tc) {
     if (it.str.trim()) last = { y, h, x1: x + it.width };
     if (it.hasEOL && !o.endsWith("\n")) o += "\n";
   }
-  return o.normalize("NFKC").replace(/\u00AD/g, "").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n");
+  return letters(o).normalize("NFKC").replace(/\u00AD/g, "").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n");
 }

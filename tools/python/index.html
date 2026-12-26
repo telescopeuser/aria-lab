@@ -26,15 +26,17 @@ body {
   padding: 7px 14px;
   background: #fff6e0;
   border-bottom: 1px solid #dcdee6;
-  font-size: 16px;
+  font-size: 14px;
 }
 button {
   font: inherit;
-  min-height: 44px;
+  font-size: 14px;
+  line-height: 1.3;
+  min-height: 26px;
   margin-left: 10px;
-  padding: 0 14px;
-  border: 1.5px solid #6F52C8;
-  border-radius: 10px;
+  padding: 2px 9px;
+  border: 1px solid #6F52C8;
+  border-radius: 7px;
   background: #fff;
   color: #6F52C8;
   cursor: pointer;
@@ -69,9 +71,9 @@ button {
   }
 }
 #pick {
-  padding: 6px 14px;
+  padding: 3px 8px;
   border-bottom: 1px solid #dcdee6;
-  font-size: 16px;
+  font-size: 14px;
 }
 #pick button {
   margin-left: 0;
@@ -80,7 +82,7 @@ button {
   display: inline-flex;
 }
 #files .f button:first-child {
-  border-radius: 10px 0 0 10px;
+  border-radius: 7px 0 0 7px;
   max-width: 60vw;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -88,8 +90,8 @@ button {
 }
 #files .f button:last-child {
   border-left: 0;
-  border-radius: 0 10px 10px 0;
-  min-width: 44px;
+  border-radius: 0 7px 7px 0;
+  min-width: 30px;
   padding: 0;
 }
 #told {
@@ -120,6 +122,14 @@ button:disabled {
   color: #6a6e80;
   border-color: #b9bcc8;
   cursor: default;
+}
+#packs {
+  border-bottom: 1px solid #dcdee6;
+  background: #F3F4F8;
+  flex: none;
+  max-height: 62vh;
+  overflow: auto;
+  min-height: min(330px, 55vh);
 }
 #books {
   margin: 0;
@@ -165,11 +175,7 @@ button:disabled {
 }
 @media (max-height:480px) {
   #pick {
-    padding: 2px 10px;
-  }
-  #pick button,
-  #books button {
-    min-height: 38px;
+    padding: 2px 8px;
   }
   #note,
   #new,
@@ -189,8 +195,9 @@ iframe {
 </style></head><body>
 <p id="note" role="status" style="margin:0">Python is starting. The first run takes about half a minute.</p>
 <p id="new" role="status" style="margin:0" hidden><span></span><button></button></p>
-<div id="pick" hidden><button id="nbs" aria-expanded="false" aria-controls="books" disabled>Notebooks</button><button id="add">Add a file</button><input id="file" type="file" accept=".csv,.tsv,.txt,.json,.ipynb,text/csv,text/plain,text/tab-separated-values,application/json" hidden><div id="files" role="group" aria-label="Your files" hidden></div></div>
+<div id="pick" hidden><button id="nbs" aria-expanded="false" aria-controls="books" disabled>Notebooks</button><button id="add">Add a file</button><button id="pks" aria-expanded="false" aria-controls="packs">Packages ▾</button><input id="file" type="file" accept=".csv,.tsv,.txt,.json,.ipynb,text/csv,text/plain,text/tab-separated-values,application/json" hidden><div id="files" role="group" aria-label="Your files" hidden></div></div>
 <div id="books" role="group" aria-label="Your notebooks" hidden></div>
+<div id="packs" role="group" aria-label="Packages" hidden></div>
 <p id="told" role="status" hidden></p>
 <script>
 const NB = /\.ipynb(\.(json|txt))?$/i;
@@ -382,19 +389,35 @@ function cleanNotebook(y) {
   return { cells: out, metadata: { kernelspec: { name: "python", display_name: "Python (Pyodide)", language: "python" }, language_info: { name: "python" } }, nbformat: 4, nbformat_minor: 5 };
 }
 </script>
+<script src="../../addpack.js"></script>
 <script>
 const top_ = parent === window ? null : parent, say = (m) => top_ && top_.postMessage({ aria: 1, ...m }, location.origin), note = document.getElementById("note");
 let app = null, path = "", was = "", READY = false, LATER = [], WAITS = false;
 let f = null, id = "", timer = 0;
 const IPYNB = /\.ipynb$/, $ = (q) => document.querySelector(q), current = () => app && app.shell && app.shell.currentWidget, files = () => app.serviceManager.contents;
+const OFF = /* @__PURE__ */ new Map(), brief = (p, ms) => {
+  clearTimeout(OFF.get(p));
+  OFF.delete(p);
+  if (!ms) return;
+  const off = () => {
+    if (p.contains(document.activeElement) || matchMedia("(hover:hover)").matches && p.matches(":hover")) OFF.set(p, setTimeout(off, 2e3));
+    else {
+      OFF.delete(p);
+      p.hidden = true;
+    }
+  };
+  OFF.set(p, setTimeout(off, ms));
+};
+const reading = (t) => Math.min(14e3, Math.max(6e3, 80 * t.length));
 let warned = false;
-const say2 = (t) => {
+const say2 = (t, ms) => {
   warned = false;
   note.hidden = false;
   note.textContent = t;
+  brief(note, ms);
 };
 const setup = fetch("start.py").then((r) => r.ok ? r.text() : "").catch(() => "");
-const HIDE = /^(docmanager:(restore-checkpoint|save-as|open-browser-tab|toggle-autosave|clear-recents)|filemenu:(close-and-cleanup|create-console|logout|shutdown)|filebrowser:(open-url|open-path|share-main|open-browser-tab|create-new.*)|fileeditor:create-new.*|application:(open-lab|open-tree|close.*)|notebook:(close-and-shutdown|trust|create-console|create-subshell-console)|console:(create|open)|scratchpad-console:open|kernelmenu:(change|shutdownAll)|logconsole:open)$/;
+const HIDE = /^(docmanager:(reload|save-all|restore-checkpoint|save-as|open-browser-tab|toggle-autosave|clear-recents)|filemenu:(close-and-cleanup|create-console|logout|shutdown)|filebrowser:(open-url|open-path|share-main|open-browser-tab|create-new.*)|fileeditor:create-new.*|application:(open-lab|open-tree|close.*)|notebook:(close-and-shutdown|trust|create-console|create-subshell-console)|console:(create|open)|scratchpad-console:open|kernelmenu:(change|shutdown|shutdownAll)|logconsole:open)$/;
 async function keep() {
   const w = current();
   if (w && w.context.model.dirty) await w.context.save();
@@ -428,7 +451,7 @@ function tame() {
     if (c === "kernelmenu:interrupt" || c === "notebook:interrupt-kernel") {
       const s = current() && current().sessionContext;
       if (!s || !s.session || !s.session.kernel || s.session.kernel.status !== "busy") return Promise.resolve();
-      say2("A running cell can be ended only by restarting Python. Your text stays; run your cells again after it.");
+      say2("A running cell can be ended only by restarting Python. Your text stays; run your cells again after it.", 1e4);
       return run("kernelmenu:restart");
     }
     return run(c, a);
@@ -437,7 +460,7 @@ function tame() {
 const STARTS = note.textContent, SLOW = "Python is still starting. This can take a few minutes on a slow device. Your notebooks are safe: if you reload the page, Python only starts again.";
 let longer = 0, HOLD = 0;
 const slow = (first) => {
-  if (!note.hidden && (first && note.textContent === STARTS || note.textContent.startsWith(SLOW))) say2(SLOW + (LATER.length + HOLD ? " What you added a moment ago is not in them yet: add it again after that." : ""));
+  if (!note.hidden && (first && note.textContent === STARTS || note.textContent.startsWith(SLOW))) say2(SLOW + (LATER.length + HOLD ? " What you added a moment ago is not in them yet: add it again after that." : ""), READY ? 5e3 : 0);
 };
 function show(p) {
   path = p;
@@ -456,7 +479,7 @@ function show(p) {
   const mine = f;
   f.addEventListener("load", () => {
     const w2 = mine.contentWindow, st = w2.document.createElement("style"), out = w2.open.bind(w2);
-    st.textContent = "#jp-NotebookLogo{display:none!important}@media(pointer:coarse){:root,body{--jp-code-font-size:16px!important}.cm-editor,.cm-content,input,select,textarea{font-size:16px!important}.jp-Toolbar-item jp-button{min-width:38px;min-height:38px;margin:2px;align-items:center;border-radius:9px}.jp-NotebookPanel-toolbar{min-height:42px!important;height:42px!important;align-items:center}.jp-Toolbar-item jp-button:hover{background:transparent}.jp-Toolbar-item jp-button:active{background:#e4dcf7}}@media(max-width:600px),(max-height:480px){.jp-WindowedPanel-outer{background:#fff!important}}";
+    st.textContent = "#jp-NotebookLogo{display:none!important}@media(pointer:coarse){:root,body{--jp-code-font-size:16px!important}.cm-editor,.cm-content,input,select,textarea{font-size:16px!important}.jp-Toolbar-item jp-button{min-width:32px;min-height:26px;margin:0 2px;align-items:center;border-radius:9px}.jp-NotebookPanel-toolbar{min-height:32px!important;height:32px!important;align-items:center}.jp-Toolbar-item jp-button:hover{background:transparent}.jp-Toolbar-item jp-button:active{background:#e4dcf7}}@media(max-width:600px),(max-height:480px){.jp-WindowedPanel-outer{background:#fff!important}}";
     w2.document.head.append(st);
     w2.open = (u, ...a) => {
       const x = new URL(u || "about:blank", w2.location.href);
@@ -471,7 +494,19 @@ function show(p) {
   const gone = () => {
     if (mine !== f) return;
     clearInterval(t);
-    if (p === FIRST) return say({ type: "error" });
+    if (p === FIRST) {
+      if (!app || !w && left < 1) return say({ type: "error" });
+      clearTimeout(longer);
+      say2("My notebook can't be opened. ");
+      const b = document.createElement("button");
+      b.textContent = "Start it again";
+      b.onclick = () => confirm(`Start "My notebook" again? What you wrote in it is deleted. This can't be undone.`) && files().delete(FIRST).then(() => {
+        show(FIRST);
+        told("My notebook is as it was at the start.");
+      }, () => told("My notebook couldn't be deleted. Close Hey Aria's other windows, then try again."));
+      note.append(b);
+      return;
+    }
     show(FIRST);
     told(`${p.replace(IPYNB, "")} couldn't be opened, so here is your first notebook.`);
   };
@@ -510,6 +545,7 @@ function show(p) {
           if (WAITS) $("#told").hidden = true;
           WAITS = false;
           slow();
+          if (!warned) brief(note, 4e3);
         }, gone);
       }
     } else if (w.isDisposed || !open && [...mine.contentDocument.querySelectorAll(".jp-Dialog-header")].some((x) => /^File Load Error/.test(x.textContent))) return gone();
@@ -562,6 +598,7 @@ async function list() {
   box.replaceChildren(ul, nu);
 }
 function books(open) {
+  if (open) panel(false);
   const box = $("#books"), b = $("#nbs");
   box.hidden = !open;
   b.setAttribute("aria-expanded", open);
@@ -599,6 +636,83 @@ $("#books").addEventListener("keydown", (e) => {
   }
 });
 const FIRST = "My notebook.ipynb";
+let LOCK = null;
+const lockOf = async () => LOCK = LOCK || await (await fetch("site/static/pyodide/pyodide-lock.json")).json();
+const packs = PackBox.box($("#packs"), {
+  lang: "python",
+  comes: fetch("site/python.json").then((r) => r.json()).then((f2) => [f2.main.length + f2.more.length, `${f2.main.map((x) => x.replace(/^numpy/, "NumPy").replace(/^matplotlib/, "Matplotlib")).join(", ")}, and what they need: ${f2.more.join(", ")}.`]),
+  names: async () => Object.values((await lockOf()).packages).filter((x) => x.package_type === "package" && /^https:/.test(x.file_name) && !/-tests$|^test/.test(x.name)).map((x) => x.name),
+  command: (L) => "%pip install " + L.join(" "),
+  useSay: "Put it in my notebook",
+  use: (line2) => {
+    panel(false);
+    if (READY) putCell(line2);
+    else {
+      LATER.push(line2);
+      told("Python is starting. The line goes into your notebook when it is open.");
+      WAITS = true;
+    }
+  },
+  install: async (n, tell) => {
+    const name = n.split(/[\[=<>~!]/)[0], stop = PackBox.stop;
+    let k;
+    tell(-1, `Python is starting, then ${name} is added`);
+    for (let i = 0; !(READY && (k = kernel())) && i < 900; i++) await new Promise((y) => setTimeout(y, 200));
+    if (!k) throw stop("Python hasn't started. Try again when your notebook is open.");
+    if (!navigator.onLine && !(await PackBox.list("python")).some((x) => x.name === PackBox.norm(name))) throw stop("There is no internet connection. A package needs it once, to be fetched.");
+    await PackBox.pyFetch(name, await lockOf(), tell).catch((e) => {
+      if (!navigator.onLine || !e.plain) throw e;
+    });
+    tell(-1, k.status === "busy" ? `${name} is added when the running cell has ended` : `Adding ${name} to Python`);
+    let out = "", m = null;
+    const wait = (t) => new Promise((y) => setTimeout(y, t));
+    const code = `try:
+    await __import__("piplite").install(${JSON.stringify(n)})
+except BaseException as _hey_e:
+    print("\\u2717 " + str(_hey_e))`;
+    for (let go = 0; !m && go < 5; go++) {
+      for (let i = 0; !(READY && (k = kernel()) && k.heyInstall) && i < 900; i++) await wait(200);
+      if (!READY || !k || !k.heyInstall) break;
+      const mine = k;
+      let seen = false, idle = 0, off = false;
+      out = "";
+      const q = k.heyInstall(code);
+      q.onIOPub = (x) => {
+        seen = true;
+        if (x.header.msg_type === "stream") out += x.content.text;
+      };
+      q.done.then((x) => {
+        m = x;
+      }, () => {
+        off = true;
+      });
+      while (!m && !off && mine === kernel() && idle < 7) {
+        await wait(300);
+        idle = !seen && k.status === "idle" ? idle + 1 : 0;
+      }
+    }
+    const no = /\u2717 ([\s\S]+)/.exec(out);
+    if (!m || failed(m) || no) throw stop(no ? no[1].trim() : `${name} couldn't be added. Try again.`);
+    const r = /\u2713 (\S+) (\S+) is ready\. Next: (.+)/.exec(out);
+    return { name: r ? r[1] : name, version: r ? r[2] : "", next: r ? PackBox.nextLine("python", r[1], (/^import (\w+)$/.exec(r[3]) || [])[1]) : `import ${name}` };
+  }
+});
+function panel(open) {
+  $("#packs").hidden = !open;
+  $("#pks").setAttribute("aria-expanded", String(open));
+  if (open) {
+    books(false);
+    packs.draw();
+    packs.focus();
+  }
+}
+$("#pks").onclick = () => panel($("#packs").hidden);
+$("#packs").addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    panel(false);
+    $("#pks").focus();
+  }
+});
 const HAVE = /* @__PURE__ */ new Map(), VAR = /* @__PURE__ */ new Map(), TEMP = /* @__PURE__ */ new Set(), DATA = /\.(csv|tsv|txt|json)$/i, MOST = 2e7;
 const db = (mode, act) => new Promise((yes, no) => {
   const o = indexedDB.open(`Hey Aria Python ${id} files`, 1);
@@ -689,6 +803,7 @@ function told(text, code) {
     };
     p.append(c, b);
   }
+  brief(p, code ? 25e3 : reading(text));
   const x = document.createElement("button");
   x.textContent = "Close";
   x.onclick = () => {
@@ -870,6 +985,10 @@ function watch(w) {
       if (CODE) ask({ code: CODE, silent: true, store_history: false, allow_stdin: false });
     };
     k.heyAsk = ask;
+    k.heyInstall = (code) => {
+      first();
+      return ask({ code: "get_ipython().execution_count -= 1\n" + code, silent: false, store_history: false, allow_stdin: false });
+    };
     k.statusChanged.connect((_, x) => {
       if (/restarting|starting|dead/.test(x)) {
         done = false;
@@ -921,6 +1040,7 @@ addEventListener("message", (e) => {
     b.hidden = !m.button;
     b.textContent = m.button || "";
     b.onclick = () => say({ type: "get" });
+    if (m.text) brief(n, m.button ? 25e3 : reading(m.text));
   }
 });
 say({ type: "ready" });

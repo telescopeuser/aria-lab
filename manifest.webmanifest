@@ -20,5 +20,42 @@
    "type": "image/png",
    "purpose": "any maskable"
   }
- ]
+ ],
+ "file_handlers": [
+  {
+   "action": "./index.html",
+   "name": "Hey Aria course",
+   "accept": {
+    "application/vnd.hey-aria.course": [
+     ".aria"
+    ]
+   },
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
+ ],
+ "share_target": {
+  "action": "./share",
+  "method": "POST",
+  "enctype": "multipart/form-data",
+  "params": {
+   "files": [
+    {
+     "name": "file",
+     "accept": [
+      ".aria",
+      "application/vnd.hey-aria.course",
+      "application/octet-stream",
+      "application/zip",
+      "application/x-zip-compressed"
+     ]
+    }
+   ]
+  }
+ }
 }

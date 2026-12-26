@@ -1,0 +1,295 @@
+{
+ "@context": [
+  "https://schema.org",
+  "https://www.w3.org/ns/pub-context"
+ ],
+ "conformsTo": "https://www.w3.org/TR/pub-manifest/",
+ "type": "Course",
+ "id": "ab1202",
+ "name": "AB1202 Statistics & Analysis",
+ "inLanguage": "en-GB",
+ "version": "1.4",
+ "readingOrder": [
+  {
+   "type": "LinkedResource",
+   "url": "w01.60e9612ca7.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-YOlhLKdRrS1JkoLvZ0Elwf5CuVsOR9tmEVLGi8b4M2g=",
+   "name": "Week 01: Describing data and probability basics"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "w02.8b25f34575.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-iyXzRXXXxnJCoMXKsaatiSZvmE3nSa9U1LR45L/Cx/I=",
+   "name": "Week 02: Conditional probability and Bayes' rule"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "w03.c29b0ec86d.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-wpsOyG33/nvPWR3+F+rVNfVPs/Fi0v9tiy7ko42tTmA=",
+   "name": "Week 03: Random variables and distributions"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "w04.525fd31477.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-Ul/TFHc8lxPVghMcTTLq+uXDjkyqGw56irytGns4WEI=",
+   "name": "Week 04: Expected values"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "w05.beef4c67fb.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-vu9MZ/vcUQuMa3Tnh7ynX2bQjj84XihJ9KuAT0t2smM=",
+   "name": "Week 05: Bivariate distributions and correlation"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "w06.41ba888086.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-QbqIgIbzuiIDB0eSH1wvalx1xiPALDzHGMy8UZuBTGQ=",
+   "name": "Week 06: Sampling and the central limit theorem"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "w07.ecba015890.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-7LoBWJCJ2Px4sFPMxEq8St0X5HmDR0qhscljeFUPpFA=",
+   "name": "Week 07: Confidence intervals and sample size"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "w08.84dfcb57a4.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-hN/LV6Qyv3Ztf9Czs5hWZwV0JUsBkhmWklOVsnCQLgE=",
+   "name": "Week 08: Hypothesis testing and error probabilities"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "w09.7beead2f4b.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-e+6tL0u9plic8Dq/vXdtMVU49Bb5QzWr9h+NGm94u4U=",
+   "name": "Week 09: Testing in practice and practical significance"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "w10.84e4749669.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-hOR0lmnpDm9UpfdhsuqnKUjrzAhHItMonoVKPpdbb50=",
+   "name": "Week 10: Regression analysis I"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "w11.9cfbd21abc.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-nPvSGrxH5GG/u5xBgs4L1fbE8+dPwIdICAVea1gDnkA=",
+   "name": "Week 11: Regression analysis II and causation"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "w12.976a6b2503.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-l2prJQNCmxzC8Wbm9utYSu8spBn3OEVmWY47WpjaWK4=",
+   "name": "Week 12: Simulation analysis"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "w13.c5cfe20a9b.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-xc/iCpt5U7Zk5ES6bU9bDDYMKRgZ7Ug/tIAhaUUhrfw=",
+   "name": "Week 13: Revision, reflection and consultation"
+  }
+ ],
+ "resources": [
+  {
+   "type": "LinkedResource",
+   "url": "open.json",
+   "encodingFormat": "application/json",
+   "integrity": "sha256-1Hz41iiiSAe+VKt/m8qLlX2yfV9WwANtqYlXzoFxQFw="
+  },
+  {
+   "type": "LinkedResource",
+   "url": "guide.json",
+   "encodingFormat": "application/json",
+   "integrity": "sha256-ALSoGrjQlZIKGIFEwPJht+nZKNayU7EAgC7Tx5vwZZg="
+  },
+  {
+   "type": "LinkedResource",
+   "url": "icon.svg",
+   "encodingFormat": "image/svg+xml",
+   "integrity": "sha256-9voI01Y53V08yTuad/SVBlDKMrR5mNiUIHsTw5fjHlo=",
+   "rel": "icon"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "p01.49f104e6d1.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-SfEE5tExGed+vqkn6yS/apEZdYXWfn3YkIpBf98KoR0=",
+   "name": "Week 01"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "p02.41a249c38c.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-QaJJw4wc/IxcCwTwIChk+6Wt86xTdMFUkhGtoVhjXuk=",
+   "name": "Week 02"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "p03.993974a6c2.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-mTl0psI0VTo85AXlQ6VtrTDi6pTmXwrC0J/UFXfFYYw=",
+   "name": "Week 03"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "p04.80cc98e1cd.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-gMyY4c0NIDcRCMo7LRkz5lvlyRG8tu5PeA7d1Feuuvs=",
+   "name": "Week 04"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "p05.d95f4f3d26.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-2V9PPSar+OBIPRportSXSAHP7IuX4GNQEe0hlTaapxI=",
+   "name": "Week 05"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "p06.af04eb54cc.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-rwTrVMzZLmw/8Kgj6GOSn15teK2rT+5Wp/UN+Czc8Dk=",
+   "name": "Week 06"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "p07.f510e86b5b.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-9RDoa1ssCgtLt/0OoQ3aemLmX6fm5CsJu7D8iywhEuc=",
+   "name": "Week 07"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "p08.9f67d5df66.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-n2fV32aq7GQf5RUrQNlX6vkwm66FT+6UPWMSqdhB2ME=",
+   "name": "Week 08"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "p09.0b542f344f.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-C1QvNE/hPORvIEQENdWzxFZ8gafGpC7wKw5bNrDE+hw=",
+   "name": "Week 09"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "p10.a383a4aaa1.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-o4OkqqHKUIuPUl94mMN4H5fcua1Shmu+DuQMWZ0JtIA=",
+   "name": "Week 10"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "p11.e6d63fc690.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-5tY/xpDI7wQVrLgVcesTMmqckkteVz8yiELDDsCH81c=",
+   "name": "Week 11"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "p12.18079d8898.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-GAediJiXN03rFsrlbQM3kUEmISiTF8sxVIV3KpX2b84=",
+   "name": "Week 12"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "p13.d830a42032.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-2DCkIDICD9ZnrnD56j491jlGG2Zilw8W7rC4HTEoJFg=",
+   "name": "Week 13"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "p20.b1559ff1c1.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-sVWf8cGnAtJvdU1QLn0azb38MyNr+i+y3UEQKFuvzmQ=",
+   "name": "Start Here"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "p21.31c9ae03fd.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-McmuA/1c6h352ePaJ8hdS5WulvOEAxanxws76mEH9xc=",
+   "name": "Group Project Info"
+  },
+  {
+   "type": "LinkedResource",
+   "url": "p50.0f878d3ba7.bin",
+   "encodingFormat": "application/octet-stream",
+   "integrity": "sha256-D4eNO6cLRC1Flyb/u+N5vCqKIkpkAJQGLwXlCNm3Sv0=",
+   "name": "Assignments"
+  }
+ ],
+ "aria": {
+  "code": "AB1202",
+  "title": "Statistics & Analysis",
+  "store": "aria:ab1202:",
+  "uses": [
+   "r",
+   "labs",
+   "content",
+   "tasks",
+   "console",
+   "voice",
+   "model"
+  ],
+  "sample": false,
+  "was": "aria-",
+  "old": true,
+  "help_own": [
+   "console"
+  ],
+  "last": 13,
+  "exam_weeks": 3,
+  "open_after_exams": 14,
+  "time": "11:59 pm",
+  "deadlines": [
+   {
+    "weeks": [
+     1,
+     4
+    ],
+    "due": 4,
+    "day": "sun",
+    "text": "Mission Sets of Weeks 1 to 4"
+   },
+   {
+    "weeks": [
+     5,
+     12
+    ],
+    "day": "sun",
+    "text": "Week {n} Mission Set"
+   },
+   {
+    "weeks": [
+     13,
+     13
+    ],
+    "day": "sun",
+    "text": "group project"
+   }
+  ],
+  "note": "The quiz's date is announced on NTU-Learn.",
+  "work": [
+   "ab1202-rlab-script",
+   "ab1202-lab:*"
+  ],
+  "console_was": "ab1202-rlab-script"
+ }
+}

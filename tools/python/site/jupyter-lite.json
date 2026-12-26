@@ -404,7 +404,7 @@
     "licensesUrl": "./lab/api/licenses",
     "litePluginSettings": {
       "@jupyterlite/pyodide-kernel-extension:kernel": {
-        "disablePyPIFallback": true,
+        "disablePyPIFallback": false,
         "pipliteUrls": [
           "./pypi/all.json?sha256=bf79f5c4d436acdc4bec2d655f943daf0be82372d82cf9411c5a74a9016bb4bb",
           "./extensions/@jupyterlite/pyodide-kernel-extension/static/pypi/all.json?sha256=f5278ab615f71beeb2cdb3d127afaa5dc1e999376771e0b8804105afe2f2e82a"

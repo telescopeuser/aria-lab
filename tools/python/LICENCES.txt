@@ -8,3 +8,5 @@ Matplotlib (PSF type) · Pillow (MIT-CMU) · fontTools, jedi, parso, six, pytz, 
 packaging, python-dateutil (Apache-2.0 or BSD) · asttokens (Apache-2.0)
 
 Each package carries its own licence text inside its .whl file (site/static/pyodide/, site/pypi/).
+
+A package that a student adds comes from Pyodide's own store or from PyPI to that student's device. It is not part of Hey Aria and has its own licence.
