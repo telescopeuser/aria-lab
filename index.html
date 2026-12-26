@@ -322,38 +322,6 @@ body.uat .top {
   padding: 0 5px;
   border-radius: 5px;
 }
-.uatb {
-  border-left: 5px solid var(--gold);
-  background: var(--card);
-  padding: 10px 16px;
-  margin: 14px 0;
-}
-.uatb p {
-  margin: 4px 0;
-}
-#uatsw {
-  margin-top: 10px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-#uatsw .on {
-  background: var(--main);
-  border-color: var(--main);
-  color: #fff;
-}
-#uatout {
-  position: relative;
-  z-index: 4;
-  background: var(--gold);
-  color: var(--navy);
-  padding: 8px 16px;
-  font-weight: 600;
-}
-#uatout a {
-  color: var(--navy);
-}
 .foldb {
   width: 38px;
   height: 38px;
@@ -680,6 +648,8 @@ body.nobar .top .save[hidden] + #install {
   height: 30px;
 }
 .cpick select {
+  max-width: 138px;
+  text-overflow: ellipsis;
   border: 1.5px solid var(--main);
   border-radius: 10px;
   padding: 5px 6px;
@@ -704,9 +674,21 @@ body.nobar .top .save[hidden] + #install {
     font-size: 11px;
     letter-spacing: -.2px;
   }
+}
+@media (max-width:380px) {
   body:not(.framed) .cpick img {
     display: none;
   }
+}
+@media (max-width:340px) {
+  .top .cpick select {
+    font-size: 12.5px;
+    padding: 5px 1px;
+    max-width: 117px;
+  }
+}
+.top:has(#install[hidden]) .cpick select {
+  max-width: 164px;
 }
 @media (max-width:480px) {
   body:not(.framed):not(.jump) .top:has(#cpick:not([hidden])):has(#install:not([hidden])) .brand {
@@ -1666,29 +1648,8 @@ main :is(a, button, input, select, textarea, summary, [tabindex]) {
 .doc + .lmsgo {
   margin-top: 14px;
 }
-.modpick {
+.modadd {
   margin: 0 0 14px;
-}
-.modpick p {
-  margin: 0 0 8px;
-}
-.modpick label {
-  font-weight: 600;
-  margin-right: 6px;
-}
-.modpick select {
-  border: 1px solid var(--edge);
-  border-radius: 8px;
-  padding: 8px 10px;
-  font: inherit;
-  background: #fff;
-  max-width: 100%;
-}
-.mods {
-  margin-top: 18px;
-}
-.mods h2 {
-  margin: 0 0 6px;
 }
 .staff {
   border: 1px solid var(--line);
@@ -2815,7 +2776,6 @@ form.ask {
   .st,
   .save,
   .foldb,
-  .modpick select,
   .micdev {
     min-height: 44px;
   }
@@ -3545,8 +3505,8 @@ const realDate = (x) => {
   }
 }
 const PK = window.ARIA_PACKS || { name: "Hey Aria", courses: [] };
-const UAT = PK.uat ? { ...PK.uat, ...window.ARIA_UAT } : null;
-const FROMFILE = !FRAMED && (PK.course_files === "all" || PK.course_files === "uat" && !!UAT);
+const UAT = !!PK.uat;
+const FROMFILE = !FRAMED && PK.course_files === "all";
 const NAME = PK.name;
 if (window.ARIA_PACKS && !FRAMED) {
   for (const c of store.get("aria-added", [])) if (c && /^x-[a-z0-9-]+$/.test(c.id) && c.box && !PK.courses.some((x) => x.id === c.id || x.store === c.store)) PK.courses.push({ ...c, mine: true, uses: [...c.uses, ...(PK.common || []).filter((u) => !c.uses.includes(u))] });
@@ -3661,24 +3621,36 @@ if (LEFT && (FRAMED || !PK.courses.some(HAS))) {
   throw new Error("course taken out");
 }
 if (P.get("h") && !FRAMED && HAS(LASTC) && LASTC.id !== LINK && (matchMedia("(display-mode: standalone)").matches || navigator.standalone)) for (const x of ["c", "s", "k", "as"]) P.delete(x);
+if (!FRAMED && P.get("s")) {
+  const w1 = P.get("s").split(".")[0], c = PK.courses.find((x) => x.file && x.of === LINK && (store.get(x.store + "cal", null) || {}).w1 === w1);
+  if (c) {
+    for (const x of ["s", "k", "as", "h"]) P.delete(x);
+    P.set("c", c.id);
+  }
+}
 {
   const c = packOf(P.get("c"));
-  if (c && !P.get("s") && !P.get("k") && !HAS(c) && OUT.some((x) => x.startsWith(c.id + ".")) && PK.courses.some(HAS)) P.delete("c");
+  if (c && !P.get("s") && !P.get("k") && !HAS(c) && OUT.some((x) => x.startsWith(c.id + ".")) && (FROMFILE || PK.courses.some(HAS))) P.delete("c");
 }
 if (!PUB.some((c) => c.id === LINK)) for (const x of ["s", "k", "as"]) P.delete(x);
 const NAMELESS = FRAMED || P.get("install") === "1" && packOf(LINK) || ["s", "k"].some((x) => P.get(x));
-const ME = packOf(P.get("c")) || (NAMELESS ? packOf(LINK) : [HAS(LASTC) ? LASTC : null, ...PK.courses.filter(HAS), LASTC].find((c) => c && (!P.get("l") || c.uses.includes("labs")))) || (P.get("l") || UAT ? packOf(OLDC) : null) || (PK.courses.length === 1 ? PK.courses[0] : ALONE);
-const ASTODAY = !!UAT && store.get("aria-uat-today", null) === 1, early = (c) => !!c.mine && (!c.file || !!UAT && !ASTODAY), EARLY = early(ME);
+const ME = packOf(P.get("c")) || (NAMELESS ? packOf(LINK) : [HAS(LASTC) ? LASTC : null, ...PK.courses.filter(HAS), LASTC].find((c) => c && (!P.get("l") || c.uses.includes("labs")))) || (P.get("l") ? packOf(OLDC) : null) || (PK.courses.length === 1 && !FROMFILE ? PK.courses[0] : ALONE);
+const early = (c) => !!c.mine && !c.file, EARLY = early(ME);
 const KN = (k, c = ME) => c.store + k, USES = Object.fromEntries(ME.uses.map((x) => [x, true]).concat(ME.uses.includes("tasks") ? [["content", true]] : [])), HOME = USES.labs ? "labs" : USES.content ? "content" : ME.uses.find((u) => (PK.tools || []).some((t) => t.id === u) && !(PK.common || []).includes(u)) || "ask";
 const SPOKEN = ME !== ALONE && ME.uses.includes("voice"), SOME = !SPOKEN && ME !== ALONE;
 if (PK.courses.length > 1 && !FRAMED && ME !== ALONE) store.set("aria-course", ME.id);
+const NEWS = /* @__PURE__ */ new Set();
 for (const x of (P.get("o") || "").split(",")) {
   const m = /^([\w-]+)\.(\d{4}-\d\d-\d\d)\.(\d{1,2})\.([\w-]{16,})$/.exec(x), c = m && packOf(m[1]);
-  if (!c || c === ME || !realDate(m[2]) || store.get(KN("cal", c), null) || OUT.includes(goneKey(c.id, m[2]))) continue;
-  const cal = { w1: m[2], recess: +m[3] }, keys = { "00": m[4] };
-  store.set(KN("cal", c), cal);
-  store.set(KN("keys", c), keys);
-  store.set(KN("mods", c), [{ cal, keys, as: null }]);
+  if (!c || !realDate(m[2]) || store.get(KN("cal", c), null) && !NEWS.has(c) || OUT.includes(goneKey(c.id, m[2]))) continue;
+  const cal = { w1: m[2], recess: +m[3] }, keys = { "00": m[4] }, L = store.get(KN("mods", c), []);
+  if (L.some((y) => y.cal.w1 === m[2])) continue;
+  store.set(KN("mods", c), [...L, { cal, keys, as: null }]);
+  if (c !== ME && !NEWS.has(c)) {
+    store.set(KN("cal", c), cal);
+    store.set(KN("keys", c), keys);
+  }
+  NEWS.add(c);
 }
 if (P.get("h") && Object.keys(store.get(KN("keys"), null) || {}).length) for (const x of ["s", "k", "as"]) P.delete(x);
 const MODKEYS = { keys: KN("keys"), as: KN("as") };
@@ -3689,7 +3661,7 @@ const modsOf = (c) => {
   const L = store.get(KN("mods", c), []), cal = store.get(KN("cal", c), null);
   return Array.isArray(L) && L.length ? L : cal ? [{ cal }] : [];
 };
-const COS = () => PK.courses.filter((c) => c === ME || modsOf(c).length || UAT && c.id === OLDC);
+const COS = () => PK.courses.filter((c) => c === ME || modsOf(c).length);
 const cHash = () => PK.courses.length > 1 && ME !== ALONE ? "c=" + ME.id + "&" : "";
 const TYPED = () => [...document.querySelectorAll("textarea, #evt")].some((x) => x.value);
 function courseUse(id, v) {
@@ -3724,6 +3696,7 @@ addEventListener("storage", (e) => {
   if (e.key === null || e.key === "aria-added") letGo();
 });
 async function courseDelete(c) {
+  goneSaid(calOf(c) ? modName(calOf(c), c) : c.code);
   store.set("aria-added", store.get("aria-added", []).filter((x) => x.id !== c.id));
   wipe(c.store);
   if (store.get("aria-course", null) === c.id) store.del("aria-course");
@@ -3741,6 +3714,38 @@ async function courseDelete(c) {
   wipe(c.store);
   history.replaceState(null, "", location.pathname + "#v=about");
   location.reload();
+}
+const runStay = (w1) => {
+  try {
+    sessionStorage.setItem("aria-run", w1 || "");
+  } catch (e) {
+  }
+}, runStays = () => {
+  try {
+    return !!CAL && sessionStorage.getItem("aria-run") === CAL.w1;
+  } catch (e) {
+    return false;
+  }
+};
+function runUse(key, v = "") {
+  const [id, w1] = key.split(" "), c = packOf(id);
+  if (!c) return;
+  runStay(w1);
+  if (c === ME) {
+    if (w1 && CAL && w1 !== CAL.w1 && modOf({ w1 })) modUse(modOf({ w1 }).cal, v || HOME);
+    return;
+  }
+  const L = store.get(KN("mods", c), []), now = store.get(KN("cal", c), null), m = Array.isArray(L) && L.find((x) => x.cal.w1 === w1);
+  if (m && now && now.w1 !== w1) {
+    const o = L.find((x) => x.cal.w1 === now.w1);
+    for (const k of ["keys", "as"]) {
+      if (o) o[k] = store.get(KN(k, c), null);
+      store.set(KN(k, c), m[k] || (k === "keys" ? {} : null));
+    }
+    store.set(KN("mods", c), L);
+    store.set(KN("cal", c), m.cal);
+  }
+  courseUse(id, v);
 }
 const modOf = (c) => MODS.find((m) => m.cal.w1 === c.w1);
 function modPark(c) {
@@ -3928,18 +3933,22 @@ function semesters() {
   }
   return L;
 }
-const calOf = (c) => c === ME && CAL || store.get(KN("cal", c), null) || (modsOf(c)[0] || {}).cal, twin = (c) => !!c.code && !!calOf(c) && COS().some((x) => x !== c && x.code === c.code);
+const calOf = (c) => c === ME && CAL || store.get(KN("cal", c), null) || (modsOf(c)[0] || {}).cal, twin = (c) => !!c.code && !!calOf(c) && (modsOf(c).length > 1 || COS().some((x) => x !== c && x.code === c.code));
 const OWNRUN = (C = CAL) => C && C.own || null, runName = (C) => C.own ? C.own.name || (C.own.from ? "from " + longDay(C.own.from) : "") : (sem(C) || {}).name || "Week 1 on " + longDay(C.w1);
-const semTag = (c) => {
-  const C = calOf(c), n = C && runName(C);
+const semTag = (c, C = calOf(c)) => {
+  const n = C && runName(C);
   return n ? /^Week 1 on /.test(n) ? "from " + C.w1 : n.replace(/^AY\d\d(\d\d\/\d\d) Semester /, "$1 S") : "";
 };
-const codeOf = (c) => c.code + (twin(c) && semTag(c) ? " " + semTag(c) : ""), titleOf = (c) => c.code + " " + c.title + (twin(c) && runName(calOf(c)) ? " · " + runName(calOf(c)) : "");
+const codeOf = (c, C = calOf(c)) => c.code + (twin(c) && semTag(c, C) ? " " + semTag(c, C) : ""), titleOf = (c, C = calOf(c)) => c.code + " " + c.title + (twin(c) && runName(C) ? " · " + runName(C) : "");
 const past = (c) => {
   const M = modsOf(c);
   return !!c.file && M.length > 0 && !!TODAY && M.every((m) => TODAY >= endDay(m.cal, c));
 };
-const MENU = () => COS().map((c, i) => [c, twin(c) ? calOf(c).w1 : "", i, past(c) ? 1 : 0]).sort((a, b) => a[3] - b[3] || (a[0].code === b[0].code && a[1] !== b[1] ? a[1] < b[1] ? -1 : 1 : a[2] - b[2])).map((x) => x[0]);
+const MENU = () => COS().flatMap((c, i) => {
+  const M = modsOf(c);
+  return (M.length ? M.map((m) => m.cal) : [calOf(c)]).map((C) => ({ c, C, i, on: c === ME && (!CAL || !C || C.w1 === CAL.w1), end: C ? !!TODAY && TODAY >= endDay(C, c) : past(c) }));
+}).filter((x) => !FRAMED || x.c !== ME || x.on).sort((a, b) => a.end - b.end || (a.c.code === b.c.code && a.C && b.C && a.C.w1 !== b.C.w1 ? a.C.w1 < b.C.w1 ? -1 : 1 : a.i - b.i));
+const runKey = (c, C) => c.id + " " + (C ? C.w1 : "");
 const modName = (C, c = ME) => [c.code, runName(C)].filter(Boolean).join(", ");
 const NOWEEKS = () => {
   const L = COS();
@@ -4137,66 +4146,64 @@ document.addEventListener("click", (e) => {
   }
 });
 let DELAT = 0, GONE = null;
-function modList() {
-  const cs = COS(), L = cs.flatMap((c) => modsOf(c).map((m) => ({ m, c })));
-  if (L.length < 2) return "";
-  return `<section class="mods"><h2>Your ${cs.length > 1 ? "courses" : "modules"}</h2><ul class="calx">` + L.sort((x, y) => x.m.cal.w1 < y.m.cal.w1 ? -1 : x.m.cal.w1 > y.m.cal.w1 ? 1 : 0).map(({ m, c }) => {
-    const on = c === ME && CAL && m.cal.w1 === CAL.w1, n = esc(modName(m.cal, c));
-    return `<li class="k-mod"><span><b>${n}</b>${TODAY >= endDay(m.cal, c) && (JUMP || !early(c)) ? "<small>Closed.</small>" : on && cs.length < 2 ? "<small>The course labs show this module.</small>" : ""}</span>${c.file ? `<button type="button" class="mini" data-cdel="${c.id}" aria-label="Delete ${n}">Delete</button>` : `<button type="button" class="mini" data-modout="${m.cal.w1}" data-of="${c.id}" aria-label="Remove ${n}">Remove</button>`}</li>`;
-  }).join("") + (L.every(({ c }) => c.file) ? "</ul></section>" : `</ul><p class="muted">Remove takes a ${cs.length > 1 ? "course" : "module"}'s deadlines off this device. Your own events${PK.tools && PK.tools.length ? ", and what you wrote in its tools," : ""} stay. Its Start Here page adds it again${COS().some((c) => c.mine) ? "; a course you added from a file needs that file again" : ""}.</p></section>`);
-}
-document.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-modout]");
-  if (!b) return;
-  const w1 = b.dataset.modout, c = packOf(b.dataset.of) || ME, on = c === ME && CAL && CAL.w1 === w1, L = modsOf(c).filter((m) => m.cal.w1 !== w1);
+const goneSaid = (n) => {
+  try {
+    sessionStorage.setItem("aria-added-said", JSON.stringify([[n, " is deleted."]]));
+  } catch (e) {
+  }
+};
+function runOut(c, w1) {
+  const hit = modsOf(c).find((m) => m.cal.w1 === w1);
+  if (!hit) {
+    drawNav();
+    renderAbout();
+    return;
+  }
+  const was = modName(hit.cal, c), on = c === ME && CAL && CAL.w1 === w1, L = modsOf(c).filter((m) => m.cal.w1 !== w1);
   if (!OUT.includes(goneKey(c.id, w1))) {
     OUT.push(goneKey(c.id, w1));
     store.set("aria-gone", OUT);
   }
   if (c !== ME) {
-    store.set("aria-course", ME.id);
     if (!L.length) courseForget(c);
     else {
       store.set(KN("mods", c), L);
       const n = L[L.length - 1];
       if ((store.get(KN("cal", c), null) || {}).w1 === w1) {
         store.set(KN("cal", c), n.cal);
-        for (const [k, v] of [["keys", "keys"], ["as", "as"]]) store.set(KN(v, c), n[k] || null);
+        for (const k of ["keys", "as"]) store.set(KN(k, c), n[k] || null);
       }
     }
-    drawNav();
-    renderCalendar();
-    return;
-  }
-  if (!L.length) {
+  } else if (!L.length) {
     const o = COS().find((x) => x !== ME);
     courseForget(ME);
-    if (o) courseUse(o.id, "calendar");
-    else location.reload();
+    goneSaid(was);
+    if (o) return courseUse(o.id, "about");
+    store.del("aria-course");
+    history.replaceState(null, "", location.pathname + "#v=about");
+    location.reload();
     return;
+  } else {
+    MODS = L;
+    store.set(KN("mods"), MODS);
+    if (on) {
+      const n = modNext();
+      goneSaid(was);
+      modTake(n.cal);
+      history.replaceState(null, "", location.pathname + "#" + cHash() + "v=about");
+      location.reload();
+      return;
+    }
   }
-  MODS = L;
-  store.set(KN("mods"), MODS);
-  if (!on) {
-    renderCalendar();
-    return;
-  }
-  const next = modNext();
-  modTake(next.cal);
-  history.replaceState(null, "", location.pathname + "#" + cHash() + "v=calendar");
-  location.reload();
-});
+  CB.say = `<b>${esc(was)}</b> is deleted.`;
+  drawNav();
+  renderAbout();
+}
 const modNext = () => {
   const L = [...MODS].sort((x, y) => x.cal.w1 < y.cal.w1 ? -1 : 1);
   return L.find((m) => REAL < endDay(m.cal)) || L[L.length - 1];
 };
-function modPick() {
-  if (MODS.length < 2) return "";
-  return `<div class="modpick">${ADDED ? `<p role="status"><b>Added: ${esc(modName(CAL))}.</b> Its deadlines are in your calendar.</p>` : ""}<label for="modsel">Module</label> <select id="modsel">` + [...MODS].sort((x, y) => x.cal.w1 < y.cal.w1 ? -1 : 1).map((m) => `<option value="${m.cal.w1}"${m.cal.w1 === CAL.w1 ? " selected" : ""}>${esc(modName(m.cal))}</option>`).join("") + `</select></div>`;
-}
-document.addEventListener("change", (e) => {
-  if (e.target.id === "modsel") modUse(modOf({ w1: e.target.value }).cal, HOME);
-});
+const modAdded = () => ADDED ? `<p class="modadd" role="status"><b>Added: ${esc(modName(CAL))}.</b> Its deadlines are in your calendar.</p>` : "";
 const modSync = () => {
   if (CBON()) {
     MODLATE = true;
@@ -4245,7 +4252,7 @@ function renderCalendar() {
     const L = noted.filter((c) => c.note === n).map(codeOf);
     return " " + esc((L.length < cs.length ? L.join(", ") + ": " : "") + n);
   }).join("");
-  $("#v-calendar").innerHTML = head("Calendar", "", "", "h-calendar") + `<p id="tabnow"></p><div class="staff adm" data-calbox="tab"><div id="tabcal" class="calbox"></div><div class="admside"><p id="tabsel" role="status"></p><form id="evform"><label for="evt"><b>Add an event</b><span class="sr"> on <span id="evday"></span></span></label><input id="evt" maxlength="80" autocomplete="off" placeholder="e.g. Team meeting"><div class="evrow"><label for="evh">Time (optional)</label><input id="evh" type="time"><button class="tb fill">Add</button></div><p class="muted" id="evsay" role="status"></p></form><p class="muted">Your events stay on this device only.${CAL ? "" : ` Your ${cs.length > 1 && ME.code ? esc(ME.code) : "course"} deadlines show here too once ${ME === ALONE && FROMFILE ? "you add your course" : `I'm installed from the Start Here page on ${esc(LMS)}`}.`}${notes}</p>${ME === ALONE && FROMFILE ? ADDBTN : ""}</div><div id="tablist" class="callist"></div></div>` + modList();
+  $("#v-calendar").innerHTML = head("Calendar", "", "", "h-calendar") + `<p id="tabnow"></p><div class="staff adm" data-calbox="tab"><div id="tabcal" class="calbox"></div><div class="admside"><p id="tabsel" role="status"></p><form id="evform"><label for="evt"><b>Add an event</b><span class="sr"> on <span id="evday"></span></span></label><input id="evt" maxlength="80" autocomplete="off" placeholder="e.g. Team meeting"><div class="evrow"><label for="evh">Time (optional)</label><input id="evh" type="time"><button class="tb fill">Add</button></div><p class="muted" id="evsay" role="status"></p></form><p class="muted">Your events stay on this device only.${CAL ? "" : ` Your ${cs.length > 1 && ME.code ? esc(ME.code) : "course"} deadlines show here too once ${ME === ALONE && FROMFILE ? "you add your course" : `I'm installed from the Start Here page on ${esc(LMS)}`}.`}${notes}</p>${ME === ALONE && FROMFILE ? ADDBTN : ""}</div><div id="tablist" class="callist"></div></div>`;
   tabDraw();
   try {
     const k = JSON.parse(sessionStorage.getItem("aria-evt") || "null");
@@ -4353,7 +4360,7 @@ function admNow() {
 function renderAdmin() {
   if (!ADMIN()) return go("about");
   admStart();
-  $("#v-admin").innerHTML = head("Admin module", "For the teaching team", "", "h-admin") + (FRAMED ? "" : `<p><button type="button" class="tb" data-go="add">Add a course from its site's export</button>${UAT && UAT.quiz ? ` <a class="tb" href="${esc(UAT.quiz)}" target="_blank" rel="noopener">Quiz mode for R (trial)</a>` : ""}</p>`) + `<p id="admnow">${admNow()}</p><h2>Set Aria's date</h2><p>Choose a day to see what students will see then, in every course here. Only this device changes.</p><div class="staff adm" data-calbox="adm"><div id="admcal" class="calbox"></div><div class="admside"><p id="admsel" role="status"></p><button type="button" class="tb fill" id="admset">Set to this date</button><p class="muted">The date you set moves on one day at each midnight, Singapore time, as the real date does for students. To go back to the real date, press Today, then Set to this date.</p></div><div id="admlist" class="callist"></div></div><p class="muted">This page closes when you leave it. The date you set stays on this device; to change it, type the passkey again.</p>` + (PHONE && !FRAMED ? `<div class="staff">${phoneTrial()}</div>` : "");
+  $("#v-admin").innerHTML = head("Admin module", "For the teaching team", "", "h-admin") + (FRAMED ? "" : `<p><button type="button" class="tb" data-go="add">Add a course from its site's export</button></p>`) + `<p id="admnow">${admNow()}</p><h2>Set Aria's date</h2><p>Choose a day to see what students will see then, in every course here. Only this device changes.</p><div class="staff adm" data-calbox="adm"><div id="admcal" class="calbox"></div><div class="admside"><p id="admsel" role="status"></p><button type="button" class="tb fill" id="admset">Set to this date</button><p class="muted">The date you set moves on one day at each midnight, Singapore time, as the real date does for students. To go back to the real date, press Today, then Set to this date.</p></div><div id="admlist" class="callist"></div></div><p class="muted">This page closes when you leave it. The date you set stays on this device; to change it, type the passkey again.</p>` + (PHONE && !FRAMED ? `<div class="staff">${phoneTrial()}</div>` : "");
   admDraw();
   $("#admset").onclick = () => setDate(ADM.sel);
   phoneWire();
@@ -4813,7 +4820,7 @@ async function renderContent(o = {}) {
   const v = $("#v-content"), x = o.unit && isOpen(o.unit) && OPEN.weeks.find((y) => y.week === o.unit);
   if (!x) {
     const w = CAL ? weekAt(TODAY) : null, D = dueOn(), T = OPEN.weeks.find((y) => y.kind === "tasks"), S = SHELF(), ups = [...new Set(S.map(upOf))], one = ups.length === 1 && ups[0], counts = T && isOpen(T.week);
-    v.innerHTML = head("Course map", titleOf(ME), "", "h-content") + endLine() + newsBox() + (ME.mine && !ME.file ? `<p class="asklec"><b>On trial, on this device only.</b> Students can't see it. <button type="button" class="mini" data-go="add">Remove it, or add another</button></p>` : "") + (!Object.keys(KEYS).length && !ENDED ? `<p class="asklec">${wayIn()}</p>` : "") + modPick() + lmsGo(`The files, tests and final dates are there${one ? `, in <b>${esc(one)}</b>` : ""}.`).replace("</p>", "") + (COURSE.site ? "" : '<p class="lmsgo">') + (counts && S.length ? `<button type="button" class="tb" data-to="counts" data-go="content">What counts</button>` : "") + "</p>" + (S.length ? `<div class="labs map">${S.map((y) => unitCard(y, UWORD() === "Week" && w && w.kind === "week" && w.n === y.week && (!y.name || y.name === "Week " + w.n), { due: D.M, up: !one })).join("")}</div>` : "") + (counts || T && !ENDED && Object.keys(KEYS).length ? `<section id="counts" tabindex="-1"><h2>What counts</h2>${counts ? "" : FAILED.has(T.week) ? `<p>This could not load. <button type="button" class="mini" data-reload>Try again</button></p>` : `<p class="asklec">${opensOn(T)}</p>`}</section>` : "");
+    v.innerHTML = head("Course map", titleOf(ME), "", "h-content") + endLine() + newsBox() + (ME.mine && !ME.file ? `<p class="asklec"><b>On trial, on this device only.</b> Students can't see it. <button type="button" class="mini" data-go="add">Remove it, or add another</button></p>` : "") + (!Object.keys(KEYS).length && !ENDED ? `<p class="asklec">${wayIn()}</p>` : "") + modAdded() + lmsGo(`The files, tests and final dates are there${one ? `, in <b>${esc(one)}</b>` : ""}.`).replace("</p>", "") + (COURSE.site ? "" : '<p class="lmsgo">') + (counts && S.length ? `<button type="button" class="tb" data-to="counts" data-go="content">What counts</button>` : "") + "</p>" + (S.length ? `<div class="labs map">${S.map((y) => unitCard(y, UWORD() === "Week" && w && w.kind === "week" && w.n === y.week && (!y.name || y.name === "Week " + w.n), { due: D.M, up: !one })).join("")}</div>` : "") + (counts || T && !ENDED && Object.keys(KEYS).length ? `<section id="counts" tabindex="-1"><h2>What counts</h2>${counts ? "" : FAILED.has(T.week) ? `<p>This could not load. <button type="button" class="mini" data-reload>Try again</button></p>` : `<p class="asklec">${opensOn(T)}</p>`}</section>` : "");
     if (counts) {
       await renderCounts(T, D.left);
       if (o.to === "counts" && VIEW === "content" && !UNITW) toSpot("counts");
@@ -4925,9 +4932,9 @@ $("#rail").addEventListener("scroll", railEdge, { passive: true });
 addEventListener("resize", railFit);
 function drawNav() {
   const cs = MENU(), many = cs.length > 1 && !FRAMED, here = isOwn(VIEW), all = placesHtml(SHOWN.filter((p2) => LAYER(p2[0]) === "aria"));
-  const crs = (c, k) => `<button class="${k}" data-course="${c.id}" ${c === ME && (here || k === "nav" && !OWN.length && VIEW === HOME) ? 'aria-current="page"' : ""} ${k === "crs" ? `aria-pressed="${c === ME}"` : ""} title="${esc(titleOf(c))}"><span class="ic" aria-hidden="true"><img src="${esc(iconOf(c))}" alt=""></span><span class="cc">${esc(c.code).replace(/\//g, "/<wbr>")}${twin(c) ? `<small class="sm">${esc(semTag(c))}</small>` : ""}${past(c) ? `<small class="sm">Ended</small>` : ""}</span></button>`;
-  const mid = cs.length ? `<div role="group" aria-label="Your courses">` + cs.map((c) => crs(c, "crs")).join("") + `</div><hr class="rdiv">` : "";
-  $("#tabs").innerHTML = (OWN.length ? crs(ME, "nav") : "") + all;
+  const crs = ({ c, C, on, end }, k) => `<button class="${k}" data-course="${runKey(c, C)}" ${on && (here || k === "nav" && !OWN.length && VIEW === HOME) ? 'aria-current="page"' : ""} ${k === "crs" ? `aria-pressed="${on}"` : ""} title="${esc(titleOf(c, C))}"><span class="ic" aria-hidden="true"><img src="${esc(iconOf(c))}" alt=""></span><span class="cc">${esc(c.code).replace(/\//g, "/<wbr>")}${twin(c) ? `<small class="sm">${esc(semTag(c, C))}</small>` : ""}${end ? `<small class="sm">Ended</small>` : ""}</span></button>`;
+  const mid = cs.length ? `<div role="group" aria-label="Your courses">` + cs.map((x) => crs(x, "crs")).join("") + `</div><hr class="rdiv">` : "";
+  $("#tabs").innerHTML = (OWN.length ? crs(cs.find((x) => x.on) || { c: ME, C: CAL, on: true }, "nav") : "") + all;
   $("#rail").innerHTML = mid + `<div role="group" aria-label="Hey Aria">${all}</div>`;
   railFit();
   const R = $("#crow");
@@ -4946,7 +4953,7 @@ function drawNav() {
   p.hidden = !many;
   if (many) {
     p.querySelector("img").src = iconOf(ME);
-    $("#csel").innerHTML = cs.map((c) => `<option value="${c.id}"${c === ME ? " selected" : ""}>${esc(codeOf(c))}${past(c) ? " (ended)" : ""}</option>`).join("");
+    $("#csel").innerHTML = cs.map((x) => `<option value="${runKey(x.c, x.C)}"${x.on ? " selected" : ""}>${esc(codeOf(x.c, x.C))}${x.end ? " (ended)" : ""}</option>`).join("");
   }
 }
 function goOwn(v) {
@@ -4959,15 +4966,15 @@ function goOwn(v) {
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-course]");
   if (!b) return;
-  if (b.dataset.course !== ME.id) {
-    courseUse(b.dataset.course);
+  if (b.dataset.course !== runKey(ME, CAL)) {
+    runUse(b.dataset.course);
     return;
   }
   goOwn(isOwn(VIEW) ? HOME : LASTOWN || HOME);
   focusPage();
 });
 document.addEventListener("change", (e) => {
-  if (e.target.id === "csel") courseUse(e.target.value);
+  if (e.target.id === "csel") runUse(e.target.value);
 });
 let UNITW = 0;
 const UNIT0 = +(P.get("u") || 0);
@@ -5067,16 +5074,16 @@ const STEPS = (() => {
   }
   return { at: -1, list: [] };
 })();
-const stepSame = (a, b) => a && a.v === b.v && a.l === b.l && a.u === b.u && (a.c === b.c || a.any && b.any), stepHere = (e) => e.any || e.c === ME.id;
+const stepSame = (a, b) => a && a.v === b.v && a.l === b.l && a.u === b.u && (a.c === b.c && (a.s || "") === (b.s || "") || a.any && b.any), stepHere = (e) => e.any || e.c === ME.id && (!e.s || !CAL || e.s === CAL.w1);
 for (const e of STEPS.list) if (e.v === "tasks") e.v = "content";
-const stepOk = (e) => stepHere(e) ? hasView(e.v) && (!e.l || !!labUrl(e.l) && isOpen(e.l)) && (!e.u || isOpen(e.u)) : COS().some((c) => c.id === e.c);
+const stepOk = (e) => stepHere(e) ? hasView(e.v) && (!e.l || !!labUrl(e.l) && isOpen(e.l)) && (!e.u || isOpen(e.u)) : COS().some((c) => c.id === e.c && (!e.s || modsOf(c).some((m) => m.cal.w1 === e.s)));
 const stepAt = (d) => {
   const now = STEPS.list[STEPS.at];
   for (let i = STEPS.at + d; STEPS.list[i]; i += d) if (stepOk(STEPS.list[i]) && !stepSame(now, STEPS.list[i])) return i;
   return -1;
 };
 const stepName = (e) => {
-  const c = stepHere(e) ? "" : codeOf(packOf(e.c)) + " · ", p = PLACES.find((x) => x[0] === e.v), t = toolOf(e.v);
+  const o = packOf(e.c), c = stepHere(e) ? "" : codeOf(o, (modsOf(o).find((m) => m.cal.w1 === e.s) || {}).cal) + " · ", p = PLACES.find((x) => x[0] === e.v), t = toolOf(e.v);
   return c + (e.l ? `Week ${nn(e.l)} course lab` : e.u ? stepHere(e) ? uname(e.u) : "Course map" : p ? p[1] : t ? t.name : e.v);
 };
 function stepDraw() {
@@ -5095,7 +5102,7 @@ const stepKeep = () => {
   stepDraw();
 };
 function stepNote() {
-  const e = { c: ME.id, v: VIEW, ...isOwn(VIEW) ? {} : { any: 1 }, ...LABW ? { l: LABW } : {}, ...UNITW ? { u: UNITW } : {} };
+  const e = { c: ME.id, ...CAL ? { s: CAL.w1 } : {}, v: VIEW, ...isOwn(VIEW) ? {} : { any: 1 }, ...LABW ? { l: LABW } : {}, ...UNITW ? { u: UNITW } : {} };
   if (VIEW !== "admin" && !stepSame(STEPS.list[STEPS.at], e)) {
     STEPS.list = STEPS.list.slice(0, STEPS.at + 1).concat(e).slice(-30);
     STEPS.at = STEPS.list.length - 1;
@@ -5107,7 +5114,7 @@ function step(d) {
   if (!e) return;
   STEPS.at = i;
   stepKeep();
-  if (!stepHere(e)) return courseUse(e.c, e.v + (e.l ? "&l=" + nn(e.l) : "") + (e.u ? "&u=" + e.u : ""));
+  if (!stepHere(e)) return runUse(e.c + " " + (e.s || ""), e.v + (e.l ? "&l=" + nn(e.l) : "") + (e.u ? "&u=" + e.u : ""));
   go(e.v, e.l ? { wide: true, lab: e.l } : e.u ? { unit: e.u } : {});
   focusPage();
 }
@@ -5167,7 +5174,7 @@ function startHash() {
   return OWNSTORE && !FRAMED && !INSTALLED() && Object.keys(KEYS).length ? handover() + (AS ? "as=" + AS + "&" : "") + "h=1&" : cHash();
 }
 function NOKEY() {
-  return !Object.keys(KEYS).length && (!UAT || OWNSTORE) && !(FROMFILE && (ME === ALONE || !!ME.file));
+  return !Object.keys(KEYS).length && !(FROMFILE && (ME === ALONE || !!ME.file));
 }
 function startApp() {
   const l = document.querySelector('link[rel="manifest"]');
@@ -5195,16 +5202,15 @@ function startApp() {
 }
 function wayIn() {
   if (ME.file) return `The key in this course's file does not fit its pages. Get the file again from ${esc(LMS)}, then add it in <button class="mini" data-go="about" data-to="mycourses">About</button>.`;
-  if (UAT) return `${Object.keys(KEYS).length ? "The key in this UAT copy no longer counts." : "This UAT copy has no key yet."} Type the <b>Lucky key</b> at the end of <button class="mini" data-go="about" data-to="lucky">About</button>: it opens every week, and lets you set a test date.`;
   if (STALE && KEYNEW) return `The <b>Start Here</b> page you came from has another semester's key. Tell your lecturer: this page's Aria button is out of date.`;
   const sh = `the <b>Start Here</b> page on ${esc(LMS)}`;
   return !INSTALLED() ? `To open ${W.inside}, install me from ${sh}, not from here: press the gold button there on your laptop, or scan the code there with your phone.` : OWNSTORE ? `This copy can't open ${W.inside}. Delete it, then install me again from ${sh}.` : `To open ${W.inside}, open ${sh} in the browser you installed me with, and press the gold button.`;
 }
 function handover() {
   const k = Object.entries(KEYS).map(([w, v]) => w + "." + v).join(",");
-  const more = COS().filter((c) => c !== ME).map((c) => {
-    const a = store.get(KN("cal", c), null), x = (store.get(KN("keys", c), null) || {})["00"];
-    return a && x ? `${c.id}.${a.w1}.${a.recess}.${x}` : "";
+  const more = COS().filter((c) => !c.mine).flatMap((c) => {
+    const now = c === ME ? CAL : store.get(KN("cal", c), null), one = (a, x) => a && x ? `${c.id}.${a.w1}.${a.recess}.${x}` : "";
+    return [c === ME ? "" : one(now, (store.get(KN("keys", c), null) || {})["00"]), ...modsOf(c).filter((m) => !now || m.cal.w1 !== now.w1).map((m) => one(m.cal, (m.keys || {})["00"]))];
   }).filter(Boolean);
   return cHash() + (more.length ? "o=" + more.join(",") + "&" : "") + (CAL ? "s=" + CAL.w1 + "." + CAL.recess + "&" : "") + (k ? "k=" + k + "&" : "");
 }
@@ -5372,7 +5378,7 @@ function renderAsk() {
   const now = CAL ? weekAt(TODAY) : null, g = G.guide;
   const say = ENDED ? g.ended || W.closed : STALE && !UNLOCKED.size ? `My key is from another run of the course, so it doesn't open this one.` : W.hi, box = ME === ALONE && FROMFILE;
   const more = ENDED ? NEXTONE() : STALE && !UNLOCKED.size ? `<p>${wayIn()}</p>` : !CAL && !box ? `<p>${wayIn()}</p>` : "";
-  $("#askhead").innerHTML = (ME.sample ? `<p class="samp">Sample course: made up, not a real NTU course</p>` : "") + head("Ask Aria", "") + (USES.labs ? "" : modPick()) + hello(say, more);
+  $("#askhead").innerHTML = (ME.sample ? `<p class="samp">Sample course: made up, not a real NTU course</p>` : "") + head("Ask Aria", "") + (USES.labs ? "" : modAdded()) + hello(say, more);
   if (box) {
     $("#askhead").append(CBOX);
     cboxDraw();
@@ -6467,7 +6473,7 @@ function otherCourse(q) {
   const c = a.s && cs.find((c2) => c2 !== ME && modsOf(c2).some((m) => day(m.cal.w1) === a.s.w1)), here = (sem(CAL) || {}).name;
   if (c) return say(go2(c));
   if (C.own) return "";
-  return say(`The dates I have here are for ${here ? esc(here) : "this semester"} only.${a.s && MODS.some((m) => day(m.cal.w1) === a.s.w1) ? ` To ask about ${esc(a.s.name)}, choose its module on ${USES.labs ? "Course labs" : "Ask Aria"} first.` : ""}`);
+  return say(`The dates I have here are for ${here ? esc(here) : "this semester"} only.${a.s && MODS.some((m) => day(m.cal.w1) === a.s.w1) ? ` To ask about ${esc(a.s.name)}, ${FRAMED ? "open its own page" : "open it in the menu"} first.` : ""}`);
 }
 function calNow(s, CAL2) {
   let { s: S, now } = semNow();
@@ -8002,7 +8008,7 @@ function renderLabs(o = {}) {
     return;
   }
   const now = CAL ? weekAt(TODAY) : null;
-  let h = head("Course labs", ME.code ? titleOf(ME) : "", "", "h-labs") + endLine() + (!ENDED && (!CAL || !Object.keys(KEYS).length || !UNLOCKED.size && (STALE || UAT && !JUMP && !ME.file && !store.get(TESTKEYS.id, null))) ? `<p class="asklec">${STALE && !UNLOCKED.size && !KEYNEW && !UAT ? "This copy has another semester's key, so the labs stay closed. " : ""}${wayIn()}</p>` : "") + (NEXTONE() && `<div class="asklec">${NEXTONE()}</div>`) + (CAL && !TODAY && !ENDED ? `<p class="asklec">I need the internet once, to know today's date. Connect, then <button class="mini" data-reload>Try again</button></p>` : "") + (AS && !JUMP ? `<p class="asklec"><b>Preview date: ${dayWeek(AS)}.</b> Students see the real date.</p>` : "") + (JUMP ? `<p class="asklec"><b>Test date: ${dayWeek(JUMP)}.</b> It moves on one day at each midnight. Students see the real date.</p>` : "") + modPick() + `<div class="labs">`;
+  let h = head("Course labs", ME.code ? titleOf(ME) : "", "", "h-labs") + endLine() + (!ENDED && (!CAL || !Object.keys(KEYS).length || !UNLOCKED.size && STALE) ? `<p class="asklec">${STALE && !UNLOCKED.size && !KEYNEW ? "This copy has another semester's key, so the labs stay closed. " : ""}${wayIn()}</p>` : "") + (NEXTONE() && `<div class="asklec">${NEXTONE()}</div>`) + (CAL && !TODAY && !ENDED ? `<p class="asklec">I need the internet once, to know today's date. Connect, then <button class="mini" data-reload>Try again</button></p>` : "") + (AS && !JUMP ? `<p class="asklec"><b>Preview date: ${dayWeek(AS)}.</b> Students see the real date.</p>` : "") + (JUMP ? `<p class="asklec"><b>Test date: ${dayWeek(JUMP)}.</b> It moves on one day at each midnight. Students see the real date.</p>` : "") + modAdded() + `<div class="labs">`;
   for (const x of OPEN.weeks) {
     if (!labUrl(x.week)) continue;
     const open = isOpen(x.week), at = opensAt(x.opens), now1 = now && now.kind === "week" && now.n === x.week, bad = FAILED.has(x.week);
@@ -8747,14 +8753,14 @@ const cHow = () => PHONE ? "You can choose several files at once." + (!IOS && IN
 function cboxDraw() {
   if (!FROMFILE) return;
   const L = CBOX.parentElement && CBOX.parentElement.id === "v-about" ? MENU() : [], q = CBOX.querySelector.bind(CBOX), foot = document.activeElement && CBOX.contains(document.activeElement) ? document.activeElement.dataset.k : "";
-  q(".cbl").innerHTML = L.length ? `<ul class="calx">${L.map((c) => {
-    const n = `<span><b>${esc(c.code)}</b> ${esc(c.title)}<small>${esc(courseNow(c))}</small></span>`, m = modsOf(c)[0], name = esc(m ? modName(m.cal, c) : c.code);
-    return `<li class="k-mod">` + (c.file && CB.ask === c.id ? `<span role="alert"><b>Delete ${name}?</b><small>Its pages, files${labsGo(c) ? ", labs" : ""}, key and deadlines leave this device. What you typed stays, and so does everything else. To have it again, you need its course file.</small></span><button type="button" class="mini" data-cyes="${c.id}" data-k="yes">Delete it</button><button type="button" class="mini" data-cno data-k="no">Keep it</button>` : n + (c.file ? `<button type="button" class="mini" data-cdel="${c.id}" data-k="del-${c.id}" aria-label="Delete ${name}">Delete</button>` : "")) + "</li>";
+  q(".cbl").innerHTML = L.length ? `<ul class="calx">${L.map(({ c, C }) => {
+    const key = runKey(c, C), n = `<span><b>${esc(c.code)}</b> ${esc(c.title)}<small>${esc(courseNow(c, C))}</small></span>`, name = esc(C ? modName(C, c) : c.code);
+    return `<li class="k-mod">` + (C && CB.ask === key ? `<span role="alert"><b>Delete ${name}?</b><small>${c.file ? `Its pages, files${labsGo(c) ? ", labs" : ""}, key and deadlines leave this device. What you typed stays, and so does everything else. To have it again, you need its course file.` : `Its deadlines and key leave this device. What you typed stays, and so does everything else. ${c.mine ? "To have it again, make it from its site's export." : "Its Start Here page adds it again."}`}</small></span><button type="button" class="mini" data-cyes="${key}" data-k="yes">Delete it</button><button type="button" class="mini" data-cno data-k="no">Keep it</button>` : n + (C ? `<button type="button" class="mini" data-cdel="${key}" data-k="del-${key}" aria-label="Delete ${name}">Delete</button>` : "")) + "</li>";
   }).join("")}</ul>` : "";
   q(".cbh").textContent = CB.busy ? "" : cHow();
   q("label").classList.toggle("off", CB.busy);
   q("#cfile").disabled = CB.busy;
-  q(".cbs").innerHTML = CB.say || (ME === ALONE ? `Choose the course file from your lecturer or ${esc(LMS)}. Its name ends with <b>.aria</b>. It stays on this device.` + (OWNSTORE && !INSTALLED() ? " Installing me? Do that first, then add your course in the installed app." : "") : "");
+  q(".cbs").innerHTML = CB.say || (ME === ALONE ? `Choose the course file from your lecturer or ${esc(LMS)}. Its name ends with <b>.aria</b>. It stays on this device. Or open your course's <b>Start Here</b> page, if it has my button: the course then comes by itself.` + (OWNSTORE && !INSTALLED() ? " Installing me? Do that first, then add your course in the installed app." : "") : "");
   if (foot) {
     const b = q(`[data-k="${foot}"]`);
     if (b) b.focus({ preventScroll: true });
@@ -8824,7 +8830,7 @@ async function courseNext(older) {
   cboxDraw();
   let last = 0;
   try {
-    const m = await import("./add/open.js"), r = await m.openCourse(f, { store, open: ME.box || "", realDate, older: !!older, now: nowAt(), uat: !!UAT, here: PK.courses, weeks1: (c) => modsOf(c).map((x) => x.cal && x.cal.w1), MBS }, (p) => {
+    const m = await import("./add/open.js"), r = await m.openCourse(f, { store, open: ME.box || "", realDate, older: !!older, now: nowAt(), here: PK.courses, weeks1: (c) => modsOf(c).map((x) => x.cal && x.cal.w1), MBS }, (p) => {
       const n = Math.floor(100 * p);
       if (n > last) {
         last = n;
@@ -8925,9 +8931,13 @@ document.addEventListener("click", (e) => {
   if (!b) return;
   const d = b.dataset;
   if (d.cyes) {
-    const c = packOf(d.cyes);
+    const [id, w1] = d.cyes.split(" "), c = packOf(id);
     b.disabled = true;
-    if (c) courseDelete(c);
+    CB.ask = "";
+    if (c) {
+      if (c.file) courseDelete(c);
+      else runOut(c, w1);
+    }
     return;
   }
   const was = CB.ask;
@@ -8940,24 +8950,6 @@ document.addEventListener("click", (e) => {
     if (d.cdel) k.scrollIntoView({ block: "center" });
   }
 });
-let UATOUT = false, UATV = null;
-const uatName = (x) => `${vcell(x.version)}, build <b>${esc(x.build)}</b>`;
-function uatBox() {
-  if (!UAT) return "";
-  return `<div class="uatb"><p><b>This is the UAT copy</b>, for trying a version before students get it. It keeps its own saved work, apart from the live app.</p><p>Running now: ${uatName(UAT)}.${PK.uat.build !== UAT.build && (!UATV || UATV.build === UAT.build) ? " A part of me is still from another one: close me and open me again." : UATV && UATV.build !== UAT.build ? ` <b>A newer one is on the server:</b> ${uatName(UATV)}. Close me and open me again to get it.` : UATV ? " It is the newest." : ""}</p><p>Live when this copy was made: ${vcell(UAT.live)}.</p>${uatSwitch()}</div>`;
-}
-function uatSwitch() {
-  const b = (v, t) => `<button type="button" class="mini${!JUMP && ASTODAY === !!v ? " on" : ""}" data-uattoday="${v}" aria-pressed="${!JUMP && ASTODAY === !!v}">${t}</button>`;
-  return `<p id="uatsw"><b>Show courses:</b> ${b(0, "Everything open")} ${b(1, "As a student sees them today")}</p>${JUMP ? `<p>A test date is set, so pages follow ${longDay(JUMP)}. Press one of the two to end it.</p>` : ""}`;
-}
-document.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-uattoday]");
-  if (!b || !UAT) return;
-  store.set("aria-uat-today", +b.dataset.uattoday);
-  testEnd();
-  history.replaceState(null, "", location.pathname + "#" + cHash() + "v=about");
-  location.reload();
-});
 function uatMark() {
   if (!UAT) return;
   document.body.classList.add("uat");
@@ -8968,26 +8960,7 @@ function uatMark() {
     if (m) m.content = NAME;
   }
   $("#topfig").insertAdjacentHTML("beforeend", '<b class="uatt">UAT</b>');
-  uatAsk();
 }
-async function uatAsk() {
-  if (!UAT) return;
-  UATOUT = false;
-  if (navigator.onLine) try {
-    const r = await fetch("version.json?time=" + Date.now(), { cache: "no-store" });
-    if (r.ok) UATV = await r.json();
-    else UATOUT = true;
-  } catch (e) {
-    UATOUT = true;
-  }
-  const o = $("#uatout");
-  if (o) o.remove();
-  if (UATOUT) $(".top").insertAdjacentHTML("afterend", `<div id="uatout" role="status">I can't reach the UAT site, so this is the copy saved on this device.</div>`);
-  if (VIEW === "about") renderAbout();
-}
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) uatAsk();
-});
 function aboutOwn() {
   const A = PK.about || {};
   return `<p>${esc(FROMFILE ? A.file || "" : A.start || "")}</p>`;
@@ -8999,7 +8972,7 @@ function privacyOwn() {
 function renderAbout() {
   const was = $("#spass") && ($("#spass").value || $("#ssay").textContent) && !ADMIN() ? $("#staffform") : null, typing = was && was.contains(document.activeElement), foot = FROMFILE && CBOX.contains(document.activeElement) ? document.activeElement.dataset.k : "";
   const open = (id) => $(id) && $(id).open ? " open" : "", cr = open("#credits");
-  $("#v-about").innerHTML = head("About " + NAME, "", "", "h-about") + uatBox() + CAREFUL + aboutOwn() + (INSTALLED() || FRAMED ? "" : `<p><button class="tb gold" id="install2">Install ${esc(NAME)}</button></p>`) + (FROMFILE ? `<h2 id="mycourses">Your courses</h2><div id="cboxat"></div>` : "") + (FRAMED || INSIDE ? "" : `<h2 id="ondevice">Works with no internet</h2><div id="store">${storeBox()}</div><details class="pk" id="parts"${open("#parts")}><summary>What is saved, and versions</summary><table class="store">${partsBox()}</table></details>`) + privacyOwn() + (!COS().every(OVERONLY) ? `<p class="muted">${COS().some((c) => (calOf(c) || {}).own) ? COS().length > 1 ? `Each course's pages close some time after it ends${lastDays().length ? `: ${lastDays().map(([c, d]) => `${esc(c.code)} after ${longDay(isoOf(d))}`).join("; ")}` : ""}` : `The course's pages ${lastOpen(calOf(COS()[0]), COS()[0]) < Infinity ? `${ENDED ? "closed after" : "stay open until"} ${longDay(isoOf(lastOpen(calOf(COS()[0]), COS()[0])))}` : "stay open: this run has no last day yet"}` : `${COS().length > 1 ? "Each course's" : "The"} weekly content closes two weeks after ${COS().length > 1 ? "its" : "the"} exam weeks`}${CAL && !CAL.own && !ENDED && COS().length < 2 && lastOpen() < Infinity ? ` (${longDay(isoOf(lastOpen()))})` : ""}.</p>` : "") + `<p class="muted">${STAYS("").trim()}</p><h2 id="sound">Microphone</h2><p class="sound"><span id="micpick">…</span> <button class="mini" id="mictest">Test it</button> <span class="lvl" id="mictest-lvl"></span> <span class="muted" id="micoff"></span></p>` + credits().replace('id="credits"', 'id="credits"' + cr) + `${AS && !JUMP ? `<p class="muted">Preview date: ${dayWeek(AS)}.</p>` : ""}` + luckyBox();
+  $("#v-about").innerHTML = head("About " + NAME, "", "", "h-about") + aboutOwn() + CAREFUL + (INSTALLED() || FRAMED ? "" : `<p><button class="tb gold" id="install2">Install ${esc(NAME)}</button></p>`) + (FROMFILE ? `<h2 id="mycourses">Your courses</h2><div id="cboxat"></div>` : "") + (FRAMED || INSIDE ? "" : `<h2 id="ondevice">Works with no internet</h2><div id="store">${storeBox()}</div><details class="pk" id="parts"${open("#parts")}><summary>What is saved, and versions</summary><table class="store">${partsBox()}</table></details>`) + privacyOwn() + (!COS().every(OVERONLY) ? `<p class="muted">${COS().some((c) => (calOf(c) || {}).own) ? COS().length > 1 ? `Each course's pages close some time after it ends${lastDays().length ? `: ${lastDays().map(([c, d]) => `${esc(c.code)} after ${longDay(isoOf(d))}`).join("; ")}` : ""}` : `The course's pages ${lastOpen(calOf(COS()[0]), COS()[0]) < Infinity ? `${ENDED ? "closed after" : "stay open until"} ${longDay(isoOf(lastOpen(calOf(COS()[0]), COS()[0])))}` : "stay open: this run has no last day yet"}` : `${COS().length > 1 ? "Each course's" : "The"} weekly content closes two weeks after ${COS().length > 1 ? "its" : "the"} exam weeks`}${CAL && !CAL.own && !ENDED && COS().length < 2 && lastOpen() < Infinity ? ` (${longDay(isoOf(lastOpen()))})` : ""}.</p>` : "") + `<p class="muted">${STAYS("").trim()}</p><h2 id="sound">Microphone</h2><p class="sound"><span id="micpick">…</span> <button class="mini" id="mictest">Test it</button> <span class="lvl" id="mictest-lvl"></span> <span class="muted" id="micoff"></span></p>` + credits().replace('id="credits"', 'id="credits"' + cr) + `${AS && !JUMP ? `<p class="muted">Preview date: ${dayWeek(AS)}.</p>` : ""}` + luckyBox();
   if (FROMFILE) {
     $("#cboxat").replaceWith(CBOX);
     cboxDraw();
@@ -9087,8 +9060,8 @@ function partsBox() {
   return `<thead><tr><th>Part</th><th>Size</th><th>Saved</th></tr></thead>` + parted("store", P2, 3, (x) => `<tr><td><b>${esc(x.n)}</b><span>${esc(verOf(x) || x.w)}</span></td>${cells(x)}</tr>`, (c, L) => cells(whole(L), L.includes(next))) + `<tbody><tr class="sum"><td><b>Total</b></td><td class="nw"><b>${MBS(tot)}</b></td><td class="nw"><b>${done ? "✓ 100%" : pct + "%"}</b></td></tr></tbody>`;
 }
 const verOf = (x) => x.id === "console" ? RF.r && "R " + RF.r : x.id === "labs" && x.g === ME ? RL.version && "version " + vfmt(RL.version) : ((t) => t && t.version ? t.name + " " + t.version : "")(TOOLS.find((t) => t.id === x.id));
-function courseNow(c) {
-  const M = modsOf(c), w = M.map((m) => m.cal.own ? m.cal.own.from : m.cal.w1), from = w.length && w.every(Boolean) ? Math.min(...w.map(day)) : 0, soon = TODAY && from > TODAY, over2 = TODAY && M.length && M.every((m) => TODAY >= endDay(m.cal, c));
+function courseNow(c, C) {
+  const M = modsOf(c).filter((m) => !C || m.cal.w1 === C.w1), w = M.map((m) => m.cal.own ? m.cal.own.from : m.cal.w1), from = w.length && w.every(Boolean) ? Math.min(...w.map(day)) : 0, soon = TODAY && from > TODAY, over2 = TODAY && M.length && M.every((m) => TODAY >= endDay(m.cal, c));
   const done = !over2 && M.length && M.every((m) => m.cal.own && m.cal.own.to && TODAY > day(m.cal.own.to)), last = done ? Math.max(...M.map((m) => lastOpen(m.cal, c))) : 0;
   return [TODAY && (over2 || from) ? over2 ? "Ended" : done ? "Finished" : soon ? "Coming" : "In progress" : "", ...M.map((m) => runName(m.cal)), soon ? "starts " + longDay(isoOf(from)) : last && last < Infinity ? "open until " + longDay(isoOf(last)) : "", fromDay(c)].filter(Boolean).join(" · ");
 }
@@ -9242,7 +9215,7 @@ async function openWeeks() {
   for (const w of OPEN.weeks) {
     const k = keyOf(w.week), opens = opensAt(w.opens);
     if (!k || ENDED || UNLOCKED.has(w.week)) continue;
-    const due = EARLY && !JUMP || !CAL || opens === null || TODAY > 0 && nowAt() >= opens || !!UAT && !ASTODAY && !JUMP && !!store.get(TESTKEYS.id, null);
+    const due = EARLY && !JUMP || !CAL || opens === null || TODAY > 0 && nowAt() >= opens;
     if (await kid(k) !== w.kid) {
       if (due) STALE = true;
       continue;
@@ -9409,7 +9382,7 @@ async function start() {
       modPark(CAL);
     }
     const n = modNext();
-    if (n && REAL < endDay(n.cal)) {
+    if (n && REAL < endDay(n.cal) && !runStays()) {
       modUse(n.cal, VIEW || "labs");
       return;
     }

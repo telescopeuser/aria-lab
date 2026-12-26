@@ -518,7 +518,7 @@ export async function show(el, A) {
         const j = new TextEncoder().encode(JSON.stringify({ format: FORMAT, asof: o.asof, made: (/* @__PURE__ */ new Date()).toISOString(), entry: m.entry, semester: o.sem.own ? o.sem : { name: o.sem.name, w1: o.sem.w1, recess: o.sem.recess }, rights: true, looked: look, private: { key: keys["00"] }, stats: s }));
         L.unshift({ name: "course.json", crc: CRC(j), blob: new Blob([j]) });
         const f = zipOf(L);
-        await openCourse(f, { dry: true, store, realDate: A.realDate, uat: true, here: [], weeks1: () => [], MBS });
+        await openCourse(f, { dry: true, store, realDate: A.realDate, here: [], weeks1: () => [], MBS });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(f);
         a.download = `${m.id}.aria`;

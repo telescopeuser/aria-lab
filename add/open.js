@@ -44,7 +44,7 @@ const SAYS = {
   site: "This is the export from your course's site, not a course file. A course file's name ends with .aria.",
   damaged: "This course file is damaged or not complete. Get it again, then choose it once more.",
   newer: "This course file is for a newer Hey Aria. Open me with the internet on, then try again.",
-  uat: "This course file is for the UAT copy only.",
+  rights: "This course file is not cleared for sharing yet. Ask the person who gave it to you.",
   odd: "This course file holds something I don't accept, so I did not add it. Ask the person who gave it to you for a new one.",
   nosave: "This browser does not let me save anything, so I can't add the course."
 };
@@ -405,7 +405,7 @@ export async function openCourse(file, A, say = () => {
     stop("damaged", "course.json");
   }
   if (!READS.includes(j.format)) stop(/^hey-aria-course\//.test(j.format || "") ? "newer" : "not", "format");
-  if (j.rights !== true && !(j.uat === true && A.uat)) stop(j.uat === true ? "uat" : "odd", "no right to share it");
+  if (j.rights !== true) stop("rights", "no right to share it");
   const names = [...zip.files.keys()].filter((n) => n !== "course.json").map((n) => {
     odd(n.startsWith("pack/") && NAME.test(n.slice(5)), "a file that does not belong: " + n);
     return n.slice(5);
