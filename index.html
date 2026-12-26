@@ -4249,7 +4249,7 @@ function renderCalendar() {
   calAt(TAB, isoOf(nowDay()));
   const cs = COS(), runs2 = (c) => c === ME ? !!LIVECAL() : modsOf(c).some((m) => TODAY < endDay(m.cal, c));
   const noted = cs.filter((c) => c.note && (runs2(c) || c === ME && !CAL)), notes = [...new Set(noted.map((c) => c.note))].map((n) => {
-    const L = noted.filter((c) => c.note === n).map(codeOf);
+    const L = noted.filter((c) => c.note === n).map((c) => codeOf(c));
     return " " + esc((L.length < cs.length ? L.join(", ") + ": " : "") + n);
   }).join("");
   $("#v-calendar").innerHTML = head("Calendar", "", "", "h-calendar") + `<p id="tabnow"></p><div class="staff adm" data-calbox="tab"><div id="tabcal" class="calbox"></div><div class="admside"><p id="tabsel" role="status"></p><form id="evform"><label for="evt"><b>Add an event</b><span class="sr"> on <span id="evday"></span></span></label><input id="evt" maxlength="80" autocomplete="off" placeholder="e.g. Team meeting"><div class="evrow"><label for="evh">Time (optional)</label><input id="evh" type="time"><button class="tb fill">Add</button></div><p class="muted" id="evsay" role="status"></p></form><p class="muted">Your events stay on this device only.${CAL ? "" : ` Your ${cs.length > 1 && ME.code ? esc(ME.code) : "course"} deadlines show here too once ${ME === ALONE && FROMFILE ? "you add your course" : `I'm installed from the Start Here page on ${esc(LMS)}`}.`}${notes}</p>${ME === ALONE && FROMFILE ? ADDBTN : ""}</div><div id="tablist" class="callist"></div></div>`;
@@ -8972,7 +8972,7 @@ function privacyOwn() {
 function renderAbout() {
   const was = $("#spass") && ($("#spass").value || $("#ssay").textContent) && !ADMIN() ? $("#staffform") : null, typing = was && was.contains(document.activeElement), foot = FROMFILE && CBOX.contains(document.activeElement) ? document.activeElement.dataset.k : "";
   const open = (id) => $(id) && $(id).open ? " open" : "", cr = open("#credits");
-  $("#v-about").innerHTML = head("About " + NAME, "", "", "h-about") + aboutOwn() + CAREFUL + (INSTALLED() || FRAMED ? "" : `<p><button class="tb gold" id="install2">Install ${esc(NAME)}</button></p>`) + (FROMFILE ? `<h2 id="mycourses">Your courses</h2><div id="cboxat"></div>` : "") + (FRAMED || INSIDE ? "" : `<h2 id="ondevice">Works with no internet</h2><div id="store">${storeBox()}</div><details class="pk" id="parts"${open("#parts")}><summary>What is saved, and versions</summary><table class="store">${partsBox()}</table></details>`) + privacyOwn() + (!COS().every(OVERONLY) ? `<p class="muted">${COS().some((c) => (calOf(c) || {}).own) ? COS().length > 1 ? `Each course's pages close some time after it ends${lastDays().length ? `: ${lastDays().map(([c, d]) => `${esc(c.code)} after ${longDay(isoOf(d))}`).join("; ")}` : ""}` : `The course's pages ${lastOpen(calOf(COS()[0]), COS()[0]) < Infinity ? `${ENDED ? "closed after" : "stay open until"} ${longDay(isoOf(lastOpen(calOf(COS()[0]), COS()[0])))}` : "stay open: this run has no last day yet"}` : `${COS().length > 1 ? "Each course's" : "The"} weekly content closes two weeks after ${COS().length > 1 ? "its" : "the"} exam weeks`}${CAL && !CAL.own && !ENDED && COS().length < 2 && lastOpen() < Infinity ? ` (${longDay(isoOf(lastOpen()))})` : ""}.</p>` : "") + `<p class="muted">${STAYS("").trim()}</p><h2 id="sound">Microphone</h2><p class="sound"><span id="micpick">…</span> <button class="mini" id="mictest">Test it</button> <span class="lvl" id="mictest-lvl"></span> <span class="muted" id="micoff"></span></p>` + credits().replace('id="credits"', 'id="credits"' + cr) + `${AS && !JUMP ? `<p class="muted">Preview date: ${dayWeek(AS)}.</p>` : ""}` + luckyBox();
+  $("#v-about").innerHTML = head("About " + NAME, "", "", "h-about") + aboutOwn() + CAREFUL + (INSTALLED() || FRAMED ? "" : `<p><button class="tb gold" id="install2">Install ${esc(NAME)}</button></p>`) + (FROMFILE ? `<h2 id="mycourses">Your courses</h2><div id="cboxat"></div>` : "") + (FRAMED || INSIDE ? "" : `<h2 id="ondevice">Works with no internet</h2><div id="store">${storeBox()}</div><details class="pk" id="parts"${open("#parts")}><summary>What is saved, and versions</summary><table class="store">${partsBox()}</table></details>`) + privacyOwn() + (!COS().every(OVERONLY) ? `<p class="muted">${COS().some((c) => (calOf(c) || {}).own) ? COS().length > 1 ? `Each course's pages close some time after it ends${lastDays().length ? `: ${lastDays().map(([c, d]) => `${esc(codeOf(c))} after ${longDay(isoOf(d))}`).join("; ")}` : ""}` : `The course's pages ${lastOpen(calOf(COS()[0]), COS()[0]) < Infinity ? `${ENDED ? "closed after" : "stay open until"} ${longDay(isoOf(lastOpen(calOf(COS()[0]), COS()[0])))}` : "stay open: this run has no last day yet"}` : `${COS().length > 1 ? "Each course's" : "The"} weekly content closes two weeks after ${COS().length > 1 ? "its" : "the"} exam weeks`}${CAL && !CAL.own && !ENDED && COS().length < 2 && lastOpen() < Infinity ? ` (${longDay(isoOf(lastOpen()))})` : ""}.</p>` : "") + `<p class="muted">${STAYS("").trim()}</p><h2 id="sound">Microphone</h2><p class="sound"><span id="micpick">…</span> <button class="mini" id="mictest">Test it</button> <span class="lvl" id="mictest-lvl"></span> <span class="muted" id="micoff"></span></p>` + credits().replace('id="credits"', 'id="credits"' + cr) + `${AS && !JUMP ? `<p class="muted">Preview date: ${dayWeek(AS)}.</p>` : ""}` + luckyBox();
   if (FROMFILE) {
     $("#cboxat").replaceWith(CBOX);
     cboxDraw();
@@ -9037,9 +9037,9 @@ function storeCourses() {
     if (c.uses.includes("content") && c.fbytes) out.push({ id: "files", g: c, n: "The course's files", w: "handouts and data", ...c.mine ? { b: c.fbytes, p: 1 } : { b: 0, p: -1, say: "each one when you open it", same: 1 } });
     const o = labsOf(c);
     if (!c.uses.includes("labs") || !o) continue;
-    const was = seen[o.cache_prefix];
-    seen[o.cache_prefix] = c;
-    for (const p of o.parts || []) out.push({ id: "labs", g: c, n: p.name, w: p.what, ...was ? { b: 0, p: -1, say: `the same as ${was.code}'s`, same: 1 } : c === ME ? { b: p.bytes, p: share(p) } : labsAll(o) ? { b: p.bytes, p: 1 } : { b: 0, p: -1, say: "when you open the course" } });
+    const was = seen[o.cache_prefix], at = labsOf(ME), now = at && at.cache_prefix === o.cache_prefix;
+    if (!was) seen[o.cache_prefix] = c;
+    for (const p of (now ? at : o).parts || []) out.push({ id: "labs", g: c, n: p.name, w: p.what, ...was ? { b: 0, p: -1, say: `shared with ${codeOf(was)}`, same: 1 } : now ? { b: p.bytes, p: share(p) } : labsAll(o) ? { b: p.bytes, p: 1 } : { b: 0, p: -1, say: "when you open the course" } });
   }
   return out;
 }
@@ -9059,7 +9059,7 @@ function partsBox() {
   };
   return `<thead><tr><th>Part</th><th>Size</th><th>Saved</th></tr></thead>` + parted("store", P2, 3, (x) => `<tr><td><b>${esc(x.n)}</b><span>${esc(verOf(x) || x.w)}</span></td>${cells(x)}</tr>`, (c, L) => cells(whole(L), L.includes(next))) + `<tbody><tr class="sum"><td><b>Total</b></td><td class="nw"><b>${MBS(tot)}</b></td><td class="nw"><b>${done ? "✓ 100%" : pct + "%"}</b></td></tr></tbody>`;
 }
-const verOf = (x) => x.id === "console" ? RF.r && "R " + RF.r : x.id === "labs" && x.g === ME ? RL.version && "version " + vfmt(RL.version) : ((t) => t && t.version ? t.name + " " + t.version : "")(TOOLS.find((t) => t.id === x.id));
+const verOf = (x) => x.id === "console" ? RF.r && "R " + RF.r : x.id === "labs" && !x.same && labsOf(ME) && labsOf(ME).cache_prefix === labsOf(x.g).cache_prefix ? RL.version && "version " + vfmt(RL.version) : ((t) => t && t.version ? t.name + " " + t.version : "")(TOOLS.find((t) => t.id === x.id));
 function courseNow(c, C) {
   const M = modsOf(c).filter((m) => !C || m.cal.w1 === C.w1), w = M.map((m) => m.cal.own ? m.cal.own.from : m.cal.w1), from = w.length && w.every(Boolean) ? Math.min(...w.map(day)) : 0, soon = TODAY && from > TODAY, over2 = TODAY && M.length && M.every((m) => TODAY >= endDay(m.cal, c));
   const done = !over2 && M.length && M.every((m) => m.cal.own && m.cal.own.to && TODAY > day(m.cal.own.to)), last = done ? Math.max(...M.map((m) => lastOpen(m.cal, c))) : 0;
@@ -9425,7 +9425,8 @@ async function start() {
     W.starts = (W.starts || []).filter(canSay);
     G.guide.starters = (G.guide.starters || []).filter(canSay);
   }
-  $("#starters").innerHTML = (G.guide.starters || []).map((s) => `<button class="st" data-ask="${esc(s)}">${esc(s)}</button>`).join("");
+  const eg = G.guide.starters || [], more = ME !== ALONE && eg.length < 4 ? UNITS().map((w) => `What is ${uname(w.week)} about?`).filter((s) => !eg.includes(s)).slice(0, 9 - eg.length).filter(canSay) : [];
+  $("#starters").innerHTML = [...eg, ...more].map((s) => `<button class="st" data-ask="${esc(s)}">${esc(s)}</button>`).join("");
   if (!VIEW || INSTALL) VIEW = HOME;
   if (LAB0 && isOpen(LAB0) && labUrl(LAB0)) go("labs", { wide: true, lab: LAB0 });
   else go(VIEW, VIEW === "content" && UNIT0 && isOpen(UNIT0) ? { unit: UNIT0 } : {});

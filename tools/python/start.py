@@ -103,6 +103,38 @@ def _hey_aria():
             return f"{name} doesn't go with this Python: {line.split('. If')[0]}."
         return f"{name} couldn't be added: {line[:200]}"
 
+    def here_is(name):
+        try:
+            return bool(meta.version(name))
+        except Exception:
+            return False
+
+    LOCK = {norm(n): x for n, x in lock.items() if x["package_type"] == "package"}
+
+    def lacks(name):      # Pyodide only writes in the browser's log that a file did not come: so it is looked for here, with all it needs
+        out, todo = set(), [name, *needs(name)]
+        while todo:
+            n = norm(todo.pop())
+            if n in LOCK and n not in out:
+                out.add(n)
+                todo += LOCK[n]["depends"]
+        got = {norm(x) for x in js.Object.keys(pyodide_js.loadedPackages)}
+        return [n for n in out if n not in got and not here_is(n)]
+
+    async def again(name):      # once more, without the copies kept on this device: one of them may be damaged
+        left = lacks(name)
+        if left:
+            try:
+                c = await store()
+                for n in left:
+                    await c.delete(LOCK[n]["file_name"])
+            except Exception:
+                pass
+            await pyodide_js.loadPackage(js.JSON.parse(json.dumps([LOCK[n]["name"] for n in left])))
+            importlib.invalidate_caches()
+        if lacks(name) or not here_is(name):
+            raise Stopped(f"{name} couldn't be fetched. Check your internet connection, then try again.")
+
     async def install(requirements, *a, **k):
         want = [requirements] if isinstance(requirements, str) else list(requirements)
         cut = lambda q: re.match(r"[A-Za-z0-9][\w.-]*", q)
@@ -132,6 +164,7 @@ def _hey_aria():
             if q.endswith(".whl"):
                 print("\u2713 Added for now.")
                 continue
+            await again(name)
             if norm(name) not in SHIPPED:
                 await remember([name])
             mod = (modules(name) or [name.replace("-", "_")])[0]
